@@ -2,14 +2,15 @@ import type { Avaliacao } from '../Avaliacao'
 import type { ResultadoBanca } from '../Banca'
 import type { MembroBanca } from '../MembroBanca'
 import type { StatusTcc } from '../Tcc'
+import { NUM_AVALIADORES } from './banca'
 
 /** Nota mínima para aprovação (6,00 nunca reprova). */
 export const NOTA_MINIMA_APROVACAO = 6
 /**
  * A banca só é apurada com as avaliações dos 3 titulares (presidente + 2 avaliadores).
- * Mesma política de NUM_AVALIADORES (T-009): ao criá-la, derivar NUM_TITULARES = 1 + NUM_AVALIADORES.
+ * Derivada de NUM_AVALIADORES (banca.ts) para as duas constantes da política não divergirem.
  */
-export const NUM_TITULARES = 3
+export const NUM_TITULARES = 1 + NUM_AVALIADORES
 export const PREFIXO_CORRECOES = '[CORREÇÕES]'
 
 /** Arredonda a 2 casas, meio para cima (half-up), sem o ruído do ponto flutuante. */
