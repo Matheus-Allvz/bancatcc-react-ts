@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "api": "json-server --watch db.json --port 3001",
+    "checar-db": "node scripts/checar-db.mjs",
     "test": "vitest run --passWithNoTests",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
