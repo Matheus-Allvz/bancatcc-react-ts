@@ -1,1 +1,231 @@
-{}
+{
+  "usuarios": [
+    { "id": 1, "nome": "Ana Aluna", "email": "ana@univ.edu.br", "senha": "123", "perfil": "ALUNO", "ativo": true, "criado_em": "2026-08-01T09:00:00" },
+    { "id": 2, "nome": "Carlos Lima", "email": "carlos@univ.edu.br", "senha": "123", "perfil": "PROFESSOR", "ativo": true, "criado_em": "2026-08-01T09:05:00" },
+    { "id": 3, "nome": "Helena Costa", "email": "helena@univ.edu.br", "senha": "123", "perfil": "COORDENADOR", "ativo": true, "criado_em": "2026-08-01T09:10:00" },
+    { "id": 4, "nome": "Bruno Souza", "email": "bruno@univ.edu.br", "senha": "123", "perfil": "ALUNO", "ativo": true, "criado_em": "2026-08-01T09:15:00" },
+    { "id": 5, "nome": "Marina Alves", "email": "marina@univ.edu.br", "senha": "123", "perfil": "PROFESSOR", "ativo": true, "criado_em": "2026-08-01T09:20:00" },
+    { "id": 6, "nome": "Paulo Ramos", "email": "paulo@univ.edu.br", "senha": "123", "perfil": "PROFESSOR", "ativo": true, "criado_em": "2026-08-01T09:25:00" },
+    { "id": 7, "nome": "Renata Gomes", "email": "renata@univ.edu.br", "senha": "123", "perfil": "PROFESSOR", "ativo": true, "criado_em": "2026-08-01T09:30:00" },
+    { "id": 8, "nome": "Clara Dias", "email": "clara@univ.edu.br", "senha": "123", "perfil": "ALUNO", "ativo": true, "criado_em": "2026-08-01T09:35:00" },
+    { "id": 9, "nome": "Diego Rocha", "email": "diego@univ.edu.br", "senha": "123", "perfil": "ALUNO", "ativo": true, "criado_em": "2026-08-01T09:40:00" },
+    { "id": 10, "nome": "Igor Inativo", "email": "igor@univ.edu.br", "senha": "123", "perfil": "ALUNO", "ativo": false, "criado_em": "2026-08-01T09:45:00" }
+  ],
+  "cursos": [
+    { "id": 1, "nome": "Sistemas de Informação", "codigo": "SI", "coordenadorId": 3 }
+  ],
+  "alunos": [
+    { "id": 1, "usuarioId": 1, "cursoId": 1, "matricula": "2022001" },
+    { "id": 2, "usuarioId": 4, "cursoId": 1, "matricula": "2022002" },
+    { "id": 3, "usuarioId": 8, "cursoId": 1, "matricula": "2022003" },
+    { "id": 4, "usuarioId": 9, "cursoId": 1, "matricula": "2022004" }
+  ],
+  "professores": [
+    { "id": 1, "usuarioId": 2, "siape": "1001", "titulacao": "MESTRE", "area_atuacao": "Engenharia de Software", "externo": false },
+    { "id": 2, "usuarioId": 5, "siape": "1002", "titulacao": "DOUTOR", "area_atuacao": "Inteligência Artificial", "externo": false },
+    { "id": 3, "usuarioId": 6, "siape": "1003", "titulacao": "DOUTOR", "area_atuacao": "Banco de Dados", "externo": false },
+    { "id": 4, "usuarioId": 7, "siape": "1004", "titulacao": "MESTRE", "area_atuacao": "Redes de Computadores", "externo": true, "instituicao_origem": "Universidade Federal Parceira" }
+  ],
+  "periodos": [
+    {
+      "id": 1,
+      "descricao": "2026-2",
+      "inicio_agendamento": "2026-11-01",
+      "fim_agendamento": "2027-12-31",
+      "prazo_envio_pre_banca": "2026-11-30",
+      "prazo_envio_versao_final": "2027-02-28"
+    }
+  ],
+  "salas": [
+    { "id": 1, "nome": "Sala 101", "bloco": "A", "capacidade": 30, "possui_projetor": true },
+    { "id": 2, "nome": "Auditório", "bloco": "B", "capacidade": 120, "possui_projetor": true },
+    { "id": 3, "nome": "Sala 305", "bloco": "C", "capacidade": 15, "possui_projetor": false }
+  ],
+  "tccs": [
+    {
+      "id": 1,
+      "alunoId": 1,
+      "orientadorId": 1,
+      "periodoId": 1,
+      "titulo": "Sistema de gestão de bancas de TCC",
+      "resumo": "Aplicação web para agendar bancas de trabalhos de conclusão de curso.",
+      "palavras_chave": "TCC, bancas, gestão",
+      "status": "AGENDADO",
+      "criado_em": "2026-09-01T10:00:00"
+    },
+    {
+      "id": 2,
+      "alunoId": 2,
+      "orientadorId": 2,
+      "periodoId": 1,
+      "titulo": "Classificação de textos com aprendizado de máquina",
+      "resumo": "Comparação de modelos para classificar documentos acadêmicos.",
+      "palavras_chave": "aprendizado de máquina, classificação",
+      "status": "APROVADO",
+      "criado_em": "2026-09-02T10:00:00"
+    },
+    {
+      "id": 3,
+      "alunoId": 3,
+      "orientadorId": 1,
+      "coorientadorId": 2,
+      "periodoId": 1,
+      "titulo": "Arquitetura de microsserviços para o campus",
+      "resumo": "Proposta de migração de sistemas legados para microsserviços.",
+      "palavras_chave": "microsserviços, arquitetura",
+      "status": "EM_ANDAMENTO",
+      "criado_em": "2026-09-03T10:00:00"
+    },
+    {
+      "id": 4,
+      "alunoId": 4,
+      "orientadorId": 3,
+      "periodoId": 1,
+      "titulo": "Modelagem de dados para acervos digitais",
+      "resumo": "Estudo de modelos relacionais e documentais para acervos.",
+      "palavras_chave": "banco de dados, acervos",
+      "status": "APTO_BANCA",
+      "criado_em": "2026-09-04T10:00:00"
+    }
+  ],
+  "arquivos": [
+    {
+      "id": 1,
+      "tccId": 1,
+      "enviadoPorId": 1,
+      "tipo": "PRE_BANCA",
+      "versao": 1,
+      "nome_original": "tcc-ana-pre-banca.pdf",
+      "caminho_storage": "uploads/1/v1-tcc-ana-pre-banca.pdf",
+      "mime_type": "application/pdf",
+      "tamanho_bytes": 2097152,
+      "enviado_em": "2026-10-20T15:00:00",
+      "status": "APROVADO_ORIENTADOR",
+      "observacao": "Aprovado para banca."
+    },
+    {
+      "id": 2,
+      "tccId": 2,
+      "enviadoPorId": 4,
+      "tipo": "PRE_BANCA",
+      "versao": 1,
+      "nome_original": "tcc-bruno-rascunho.pdf",
+      "caminho_storage": "uploads/2/v1-tcc-bruno-rascunho.pdf",
+      "mime_type": "application/pdf",
+      "tamanho_bytes": 1048576,
+      "enviado_em": "2026-10-05T11:00:00",
+      "status": "REJEITADO",
+      "observacao": "Faltam as referências e a conclusão."
+    },
+    {
+      "id": 3,
+      "tccId": 2,
+      "enviadoPorId": 4,
+      "tipo": "PRE_BANCA",
+      "versao": 2,
+      "nome_original": "tcc-bruno-pre-banca.pdf",
+      "caminho_storage": "uploads/2/v2-tcc-bruno-pre-banca.pdf",
+      "mime_type": "application/pdf",
+      "tamanho_bytes": 3145728,
+      "enviado_em": "2026-10-15T09:30:00",
+      "status": "APROVADO_ORIENTADOR",
+      "observacao": "Ok."
+    },
+    {
+      "id": 4,
+      "tccId": 2,
+      "enviadoPorId": 4,
+      "tipo": "VERSAO_CORRIGIDA",
+      "versao": 3,
+      "nome_original": "tcc-bruno-corrigido.pdf",
+      "caminho_storage": "uploads/2/v3-tcc-bruno-corrigido.pdf",
+      "mime_type": "application/pdf",
+      "tamanho_bytes": 3250000,
+      "enviado_em": "2026-11-25T16:00:00",
+      "status": "PENDENTE"
+    },
+    {
+      "id": 5,
+      "tccId": 3,
+      "enviadoPorId": 8,
+      "tipo": "PRE_BANCA",
+      "versao": 1,
+      "nome_original": "tcc-clara-pre-banca.pdf",
+      "caminho_storage": "uploads/3/v1-tcc-clara-pre-banca.pdf",
+      "mime_type": "application/pdf",
+      "tamanho_bytes": 1572864,
+      "enviado_em": "2026-11-10T14:00:00",
+      "status": "PENDENTE"
+    },
+    {
+      "id": 6,
+      "tccId": 4,
+      "enviadoPorId": 9,
+      "tipo": "PRE_BANCA",
+      "versao": 1,
+      "nome_original": "tcc-diego-pre-banca.pdf",
+      "caminho_storage": "uploads/4/v1-tcc-diego-pre-banca.pdf",
+      "mime_type": "application/pdf",
+      "tamanho_bytes": 2621440,
+      "enviado_em": "2026-11-12T10:00:00",
+      "status": "APROVADO_ORIENTADOR",
+      "observacao": "Pode solicitar a banca."
+    }
+  ],
+  "bancas": [
+    {
+      "id": 1,
+      "tccId": 1,
+      "salaId": 1,
+      "arquivoAvaliadoId": 1,
+      "data_hora_inicio": "2026-12-10T14:00:00",
+      "duracao_minutos": 60,
+      "modalidade": "PRESENCIAL",
+      "link_remoto": null,
+      "status": "CONFIRMADA",
+      "nota_final": null,
+      "resultado": null,
+      "prazo_correcoes": null,
+      "criado_em": "2026-11-05T10:00:00"
+    },
+    {
+      "id": 2,
+      "tccId": 2,
+      "salaId": 2,
+      "arquivoAvaliadoId": 3,
+      "data_hora_inicio": "2026-11-20T10:00:00",
+      "duracao_minutos": 60,
+      "modalidade": "PRESENCIAL",
+      "link_remoto": null,
+      "status": "REALIZADA",
+      "nota_final": 8.5,
+      "resultado": "APROVADO",
+      "prazo_correcoes": null,
+      "criado_em": "2026-11-02T10:00:00"
+    }
+  ],
+  "membrosBanca": [
+    { "id": 1, "bancaId": 1, "professorId": 1, "papel": "PRESIDENTE", "status_convite": "ACEITO", "respondido_em": "2026-11-06T09:00:00" },
+    { "id": 2, "bancaId": 1, "professorId": 3, "papel": "AVALIADOR", "status_convite": "ACEITO", "respondido_em": "2026-11-06T10:00:00" },
+    { "id": 3, "bancaId": 1, "professorId": 4, "papel": "AVALIADOR", "status_convite": "ACEITO", "respondido_em": "2026-11-06T11:00:00" },
+    { "id": 4, "bancaId": 2, "professorId": 2, "papel": "PRESIDENTE", "status_convite": "ACEITO", "respondido_em": "2026-11-03T09:00:00" },
+    { "id": 5, "bancaId": 2, "professorId": 3, "papel": "AVALIADOR", "status_convite": "ACEITO", "respondido_em": "2026-11-03T10:00:00" },
+    { "id": 6, "bancaId": 2, "professorId": 4, "papel": "AVALIADOR", "status_convite": "ACEITO", "respondido_em": "2026-11-03T11:00:00" }
+  ],
+  "avaliacoes": [
+    { "id": 1, "membroBancaId": 4, "nota": 9, "parecer": "Trabalho muito bem estruturado e com bons resultados.", "registrada_em": "2026-11-20T11:15:00" },
+    { "id": 2, "membroBancaId": 5, "nota": 8.5, "parecer": "Boa fundamentação teórica e apresentação clara.", "registrada_em": "2026-11-20T11:20:00" },
+    { "id": 3, "membroBancaId": 6, "nota": 8, "parecer": "Metodologia adequada; pequenos ajustes de texto.", "registrada_em": "2026-11-20T11:25:00" }
+  ],
+  "disponibilidades": [
+    { "id": 1, "professorId": 1, "inicio": "2026-12-10T08:00:00", "fim": "2026-12-10T18:00:00" },
+    { "id": 2, "professorId": 3, "inicio": "2026-12-11T13:00:00", "fim": "2026-12-11T17:00:00" }
+  ],
+  "atas": [
+    { "id": 1, "bancaId": 2, "caminho_pdf": "uploads/atas/banca-2-ata.pdf", "gerada_em": "2026-11-20T12:00:00", "assinada": false }
+  ],
+  "notificacoes": [
+    { "id": 1, "usuarioId": 2, "bancaId": 1, "tipo": "CONVITE", "mensagem": "Você foi convidado(a) para a banca do TCC de Ana Aluna.", "lida": true, "enviada_em": "2026-11-05T10:05:00" },
+    { "id": 2, "usuarioId": 4, "bancaId": 2, "tipo": "RESULTADO", "mensagem": "Sua banca foi realizada: nota final 8,5 — Aprovado.", "lida": false, "enviada_em": "2026-11-20T11:30:00" }
+  ]
+}
