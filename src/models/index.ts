@@ -1,0 +1,8 @@
+export { PERFIS_USUARIO } from './Usuario'
+export type { PerfilUsuario, Usuario, NovoUsuario } from './Usuario'
+export type { Curso, NovoCurso } from './Curso'
+export type { Aluno, NovoAluno } from './Aluno'
+export { TITULACOES } from './Professor'
+export type { Titulacao, Professor, NovoProfessor } from './Professor'
+export type { PeriodoLetivo, NovoPeriodoLetivo } from './PeriodoLetivo'
+export type { Sala, NovaSala } from './Sala'
