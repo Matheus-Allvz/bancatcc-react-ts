@@ -5,14 +5,19 @@ import type { StatusTcc } from '../Tcc'
 
 /** Nota mínima para aprovação (6,00 nunca reprova). */
 export const NOTA_MINIMA_APROVACAO = 6
-/** A banca só é apurada com as avaliações dos 3 titulares (presidente + 2 avaliadores). */
+/**
+ * A banca só é apurada com as avaliações dos 3 titulares (presidente + 2 avaliadores).
+ * Mesma política de NUM_AVALIADORES (T-009): ao criá-la, derivar NUM_TITULARES = 1 + NUM_AVALIADORES.
+ */
 export const NUM_TITULARES = 3
 export const PREFIXO_CORRECOES = '[CORREÇÕES]'
 
 /** Arredonda a 2 casas, meio para cima (half-up), sem o ruído do ponto flutuante. */
 function arredondar2(valor: number): number {
   const limpo = Number(valor.toPrecision(15))
-  return Math.round(Number(`${limpo}e2`)) / 100
+  const deslocado = Number(`${limpo}e2`)
+  // Notação exponencial (valores minúsculos) não aceita o sufixo "e2": usa o caminho simples.
+  return Number.isNaN(deslocado) ? Math.round(limpo * 100) / 100 : Math.round(deslocado) / 100
 }
 
 /** Média dos titulares com 2 casas (half-up); `null` se a lista for vazia. */
