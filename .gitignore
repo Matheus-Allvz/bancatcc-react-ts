@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-ssr/
+*.log
+.env*
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+*.local
+coverage/
