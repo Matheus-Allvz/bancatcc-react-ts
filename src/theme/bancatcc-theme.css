@@ -1,0 +1,227 @@
+/*
+ * BancaTCC — tokens de tema (Bootstrap 5.3)
+ * Importado DEPOIS do bootstrap.min.css em src/main.tsx.
+ * Fonte: design system (design/bancatcc-theme.css), copiado sem mudanças de regra.
+ *
+ * Contrastes (texto sobre fundo, WCAG AA >= 4,5:1) conferidos:
+ *   branco sobre --bs-primary   #1d4f91 -> 8,1:1
+ *   branco sobre --bs-secondary #596570 -> 6,0:1
+ *   branco sobre --bs-success   #157347 -> 5,9:1
+ *   branco sobre --bs-danger    #c62d3b -> 5,5:1
+ *   preto  sobre --bs-warning   #ffc107 -> 12,9:1  (text-bg-warning já usa texto escuro)
+ *   preto  sobre --bs-info      #0dcaf0 -> 10,7:1  (text-bg-info já usa texto escuro)
+ *   --bs-body-color #212529 sobre --bs-body-bg #f4f6f9 -> 14,2:1
+ */
+
+:root {
+  /* ---------- Paleta ---------- */
+  --bs-primary: #1d4f91;
+  --bs-primary-rgb: 29, 79, 145;
+  --bs-secondary: #596570;
+  --bs-secondary-rgb: 89, 101, 112;
+  --bs-success: #157347;
+  --bs-success-rgb: 21, 115, 71;
+  --bs-danger: #c62d3b;
+  --bs-danger-rgb: 198, 45, 59;
+  --bs-warning: #ffc107;
+  --bs-warning-rgb: 255, 193, 7;
+  --bs-info: #0dcaf0;
+  --bs-info-rgb: 13, 202, 240;
+  --bs-dark: #1b2430;
+  --bs-dark-rgb: 27, 36, 48;
+  --bs-light: #eef1f5;
+  --bs-light-rgb: 238, 241, 245;
+
+  /* Variações de apoio (fundos e bordas suaves de Alert/Badge) */
+  --bs-primary-text-emphasis: #123560;
+  --bs-primary-bg-subtle: #dce7f6;
+  --bs-primary-border-subtle: #aec6e6;
+  --bs-success-text-emphasis: #0d4a2d;
+  --bs-success-bg-subtle: #d6eee1;
+  --bs-success-border-subtle: #a3d9bc;
+  --bs-danger-text-emphasis: #7d1c26;
+  --bs-danger-bg-subtle: #f8dadd;
+  --bs-danger-border-subtle: #eeaab1;
+
+  /* ---------- Superfícies e texto ---------- */
+  --bs-body-bg: #f4f6f9;
+  --bs-body-color: #212529;
+  --bs-secondary-color: #4a545e;       /* texto de apoio, 7,0:1 sobre o fundo */
+  --bs-border-color: #d3d9e0;
+  --bs-link-color: #1d4f91;
+  --bs-link-color-rgb: 29, 79, 145;
+  --bs-link-hover-color: #123560;
+  --bs-link-hover-color-rgb: 18, 53, 96;
+
+  /* ---------- Tipografia ---------- */
+  --bs-font-sans-serif: "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --bs-body-font-family: var(--bs-font-sans-serif);
+  --bs-body-font-size: 1rem;           /* 16px */
+  --bs-body-line-height: 1.5;
+  --bs-heading-color: #1b2430;
+
+  /* ---------- Forma ---------- */
+  --bs-border-radius: 0.5rem;
+  --bs-border-radius-sm: 0.375rem;
+  --bs-border-radius-lg: 0.75rem;
+  --bs-box-shadow-sm: 0 1px 2px rgba(27, 36, 48, 0.08);
+  --bs-box-shadow: 0 2px 8px rgba(27, 36, 48, 0.10);
+
+  /* Foco visível (usado em :focus-visible abaixo) */
+  --bs-focus-ring-width: 0.25rem;
+  --bs-focus-ring-opacity: 0.4;
+  --bs-focus-ring-color: rgba(29, 79, 145, 0.4);
+
+  /* ---------- Tokens próprios BancaTCC ---------- */
+  --btcc-sidebar-width: 15rem;
+  --btcc-navbar-height: 3.5rem;
+  --btcc-space-1: 0.25rem;  /* = Bootstrap spacer 1 */
+  --btcc-space-2: 0.5rem;   /* spacer 2 */
+  --btcc-space-3: 1rem;     /* spacer 3 */
+  --btcc-space-4: 1.5rem;   /* spacer 4 */
+  --btcc-space-5: 3rem;     /* spacer 5 */
+  --btcc-indigo: #4b3f9e;   /* só para badges de papel/modalidade, branco 8,4:1 */
+}
+
+/* ---------- Títulos ---------- */
+h1, .h1 { font-size: 1.75rem; font-weight: 700; }
+h2, .h2 { font-size: 1.375rem; font-weight: 600; }
+h3, .h3 { font-size: 1.125rem; font-weight: 600; }
+h4, .h4, h5, .h5, h6, .h6 { font-weight: 600; }
+.text-secondary { color: var(--bs-secondary-color) !important; } /* contraste AA */
+
+/* ---------- Botões: o Bootstrap fixa cores por classe, então sobrescrevemos ---------- */
+.btn-primary {
+  --bs-btn-bg: #1d4f91;
+  --bs-btn-border-color: #1d4f91;
+  --bs-btn-hover-bg: #174074;
+  --bs-btn-hover-border-color: #153a68;
+  --bs-btn-active-bg: #123560;
+  --bs-btn-active-border-color: #123560;
+  --bs-btn-disabled-bg: #1d4f91;
+  --bs-btn-disabled-border-color: #1d4f91;
+  --bs-btn-focus-shadow-rgb: 29, 79, 145;
+}
+.btn-outline-primary {
+  --bs-btn-color: #1d4f91;
+  --bs-btn-border-color: #1d4f91;
+  --bs-btn-hover-bg: #1d4f91;
+  --bs-btn-hover-border-color: #1d4f91;
+  --bs-btn-active-bg: #123560;
+  --bs-btn-active-border-color: #123560;
+  --bs-btn-disabled-color: #1d4f91;
+  --bs-btn-disabled-border-color: #1d4f91;
+  --bs-btn-focus-shadow-rgb: 29, 79, 145;
+}
+.btn-secondary {
+  --bs-btn-bg: #596570;
+  --bs-btn-border-color: #596570;
+  --bs-btn-hover-bg: #4a545e;
+  --bs-btn-hover-border-color: #444d56;
+  --bs-btn-active-bg: #3f474f;
+  --bs-btn-active-border-color: #3f474f;
+  --bs-btn-disabled-bg: #596570;
+  --bs-btn-disabled-border-color: #596570;
+}
+.btn-outline-secondary {
+  --bs-btn-color: #4a545e;
+  --bs-btn-border-color: #596570;
+  --bs-btn-hover-bg: #596570;
+  --bs-btn-hover-border-color: #596570;
+  --bs-btn-active-bg: #3f474f;
+  --bs-btn-active-border-color: #3f474f;
+}
+.btn-success {
+  --bs-btn-bg: #157347;
+  --bs-btn-border-color: #157347;
+  --bs-btn-hover-bg: #115d39;
+  --bs-btn-hover-border-color: #105635;
+  --bs-btn-active-bg: #0d4a2d;
+  --bs-btn-active-border-color: #0d4a2d;
+  --bs-btn-disabled-bg: #157347;
+  --bs-btn-disabled-border-color: #157347;
+}
+.btn-danger {
+  --bs-btn-bg: #c62d3b;
+  --bs-btn-border-color: #c62d3b;
+  --bs-btn-hover-bg: #a82532;
+  --bs-btn-hover-border-color: #9d2330;
+  --bs-btn-active-bg: #7d1c26;
+  --bs-btn-active-border-color: #7d1c26;
+  --bs-btn-disabled-bg: #c62d3b;
+  --bs-btn-disabled-border-color: #c62d3b;
+}
+.btn-outline-danger {
+  --bs-btn-color: #b02a37;
+  --bs-btn-border-color: #c62d3b;
+  --bs-btn-hover-bg: #c62d3b;
+  --bs-btn-hover-border-color: #c62d3b;
+  --bs-btn-active-bg: #7d1c26;
+  --bs-btn-active-border-color: #7d1c26;
+}
+
+/* ---------- Foco visível em tudo que é interativo ---------- */
+a:focus-visible,
+button:focus-visible,
+.btn:focus-visible,
+.nav-link:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #1d4f91;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.navbar.bg-primary a:focus-visible,
+.navbar.bg-primary button:focus-visible {
+  outline-color: #ffffff;
+}
+
+/* ---------- Cartões e tabelas ---------- */
+.card {
+  --bs-card-border-color: var(--bs-border-color);
+  --bs-card-box-shadow: var(--bs-box-shadow-sm);
+  box-shadow: var(--bs-box-shadow-sm);
+}
+.card-header { font-weight: 600; background-color: #fff; }
+.table { --bs-table-bg: #fff; }
+.table > thead { --bs-table-bg: var(--bs-light); }
+.table > thead th { font-weight: 600; white-space: nowrap; }
+.table-responsive { border-radius: var(--bs-border-radius); }
+
+/* ---------- Badge: legível e sem quebra ---------- */
+.badge { font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; }
+.text-bg-indigo { color: #fff !important; background-color: var(--btcc-indigo) !important; }
+
+/* ---------- Layout: Navbar + Sidebar ---------- */
+.btcc-navbar { min-height: var(--btcc-navbar-height); }
+.btcc-sidebar { width: var(--btcc-sidebar-width); background: #fff; border-right: 1px solid var(--bs-border-color); }
+.btcc-sidebar .nav-link {
+  color: var(--bs-body-color);
+  border-radius: var(--bs-border-radius-sm);
+  padding: 0.5rem 0.75rem;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.btcc-sidebar .nav-link:hover { background: var(--bs-light); }
+.btcc-sidebar .nav-link.active {
+  color: #fff; background: var(--bs-primary); font-weight: 600;
+}
+@media (min-width: 992px) {
+  .btcc-sidebar { position: sticky; top: var(--btcc-navbar-height); height: calc(100vh - var(--btcc-navbar-height)); overflow-y: auto; }
+}
+
+/* ---------- Conteúdo longo não quebra o layout ---------- */
+.btcc-truncate { max-width: 22rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.btcc-wrap { overflow-wrap: anywhere; }
+
+/* ---------- Estado vazio ---------- */
+.btcc-empty { text-align: center; padding: 3rem 1rem; color: var(--bs-secondary-color); }
+.btcc-empty .btcc-empty-icon { font-size: 2.5rem; line-height: 1; margin-bottom: 0.75rem; }
+
+/* ---------- Respeita quem reduz animações ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .spinner-border, .spinner-grow { animation-duration: 1.5s; }
+  * { scroll-behavior: auto !important; transition: none !important; }
+}
