@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Alert } from '../components/Alert'
@@ -50,7 +50,7 @@ export default function AvaliacaoBanca() {
   const [sucesso, setSucesso] = useState('')
   const [salvando, setSalvando] = useState(false)
 
-  function carregar() {
+  const carregar = useCallback(() => {
     return Promise.all([
       bancaService.buscarPorId(bancaId),
       membroBancaService.listarPorBanca(bancaId),
@@ -62,11 +62,11 @@ export default function AvaliacaoBanca() {
       })
       .catch(() => setErroCarga('Não foi possível carregar a banca. Verifique se a API está no ar (porta 3001).'))
       .finally(() => setCarregando(false))
-  }
+  }, [bancaId])
 
   useEffect(() => {
     carregar()
-  }, [bancaId])
+  }, [carregar])
 
   async function enviar(evento: FormEvent) {
     evento.preventDefault()
