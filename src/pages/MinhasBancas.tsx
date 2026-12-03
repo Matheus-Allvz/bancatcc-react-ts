@@ -1,13 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Alert } from '../components/Alert'
 import { Badge } from '../components/Badge'
+import { Button } from '../components/Button'
 import { EstadoVazio } from '../components/EstadoVazio'
+import { Input } from '../components/Input'
+import { Modal } from '../components/Modal'
 import { Table } from '../components/Table'
 import { useAuth } from '../context/authContexto'
 import type { Banca, MembroBanca, Tcc } from '../models'
 import { avaliacaoService } from '../services/avaliacaoService'
 import { bancaService } from '../services/bancaService'
+import { RegraError } from '../services/erros'
 import { membroBancaService } from '../services/membroBancaService'
 import { tccService } from '../services/tccService'
 
@@ -28,6 +32,16 @@ function formatarDataHora(iso: string): string {
   return `${dia}/${mes}/${ano} ${hora.slice(0, 5)}`.trim()
 }
 
+/** O presidente ainda precisa informar o prazo: banca realizada com ressalvas e sem prazo. */
+function prazoPendente(l: LinhaBanca): boolean {
+  return (
+    l.membro.papel === 'PRESIDENTE' &&
+    l.banca.status === 'REALIZADA' &&
+    l.banca.resultado === 'APROVADO_COM_RESSALVAS' &&
+    !l.banca.prazo_correcoes
+  )
+}
+
 export default function MinhasBancas() {
   const { usuario } = useAuth()
   const professorId = usuario?.professorId
@@ -35,11 +49,18 @@ export default function MinhasBancas() {
   const [linhas, setLinhas] = useState<LinhaBanca[]>([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
+  const [sucesso, setSucesso] = useState('')
+
+  // Modal "Informar prazo" (segundo momento do prazo de correções).
+  const [bancaDoPrazo, setBancaDoPrazo] = useState<Banca | null>(null)
+  const [prazo, setPrazo] = useState('')
+  const [erroPrazo, setErroPrazo] = useState('')
+  const [salvandoPrazo, setSalvandoPrazo] = useState(false)
 
   // Bancas em que o professor logado é membro.
-  useEffect(() => {
-    if (professorId === undefined) return
-    membroBancaService
+  const carregar = useCallback(() => {
+    if (professorId === undefined) return Promise.resolve()
+    return membroBancaService
       .listarPorProfessor(professorId)
       .then(async (membros) => {
         if (membros.length === 0) return []
@@ -66,7 +87,47 @@ export default function MinhasBancas() {
       .finally(() => setCarregando(false))
   }, [professorId])
 
+  useEffect(() => {
+    carregar()
+  }, [carregar])
+
+  function abrirPrazo(banca: Banca) {
+    setBancaDoPrazo(banca)
+    setPrazo('')
+    setErroPrazo('')
+  }
+
+  async function salvarPrazo() {
+    if (!bancaDoPrazo || professorId === undefined) return
+    if (prazo === '') {
+      setErroPrazo('Informe o prazo para as correções.')
+      return
+    }
+    setSalvandoPrazo(true)
+    setErroPrazo('')
+    try {
+      await avaliacaoService.definirPrazoCorrecoes(bancaDoPrazo.id, prazo, professorId)
+      setBancaDoPrazo(null)
+      setSucesso('Prazo de correções informado.')
+      await carregar()
+    } catch (e) {
+      setErroPrazo(e instanceof RegraError ? e.message : 'Não foi possível informar o prazo.')
+    } finally {
+      setSalvandoPrazo(false)
+    }
+  }
+
   function acao(l: LinhaBanca) {
+    if (prazoPendente(l)) {
+      return (
+        <div className="d-flex align-items-center justify-content-end gap-2">
+          <Badge variante="warning">Prazo de correções pendente</Badge>
+          <Button tamanho="sm" onClick={() => abrirPrazo(l.banca)}>
+            Informar prazo
+          </Button>
+        </div>
+      )
+    }
     if (l.jaAvaliei) return 'Já avaliada'
     if (l.banca.status !== 'CONFIRMADA') return 'Aguardando confirmação'
     return (
@@ -88,6 +149,11 @@ export default function MinhasBancas() {
   return (
     <>
       <h1 className="h3 mb-3">Minhas bancas</h1>
+      {sucesso && (
+        <Alert variante="success" onFechar={() => setSucesso('')}>
+          {sucesso}
+        </Alert>
+      )}
       {professorId === undefined && <Alert variante="warning">Seu usuário não está vinculado a um professor.</Alert>}
       {erro && <Alert variante="danger">{erro}</Alert>}
 
@@ -101,6 +167,33 @@ export default function MinhasBancas() {
           vazio={<EstadoVazio mensagem="Você ainda não participa de nenhuma banca." />}
         />
       )}
+
+      <Modal
+        aberto={bancaDoPrazo !== null}
+        titulo="Informar prazo de correções"
+        onFechar={() => setBancaDoPrazo(null)}
+        rodape={
+          <>
+            <Button variante="secondary" onClick={() => setBancaDoPrazo(null)}>
+              Cancelar
+            </Button>
+            <Button carregando={salvandoPrazo} onClick={salvarPrazo}>
+              {salvandoPrazo ? 'Salvando…' : 'Salvar prazo'}
+            </Button>
+          </>
+        }
+      >
+        {erroPrazo && <Alert variante="danger">{erroPrazo}</Alert>}
+        <Input
+          rotulo="Prazo para correções"
+          nome="prazo"
+          tipo="date"
+          valor={prazo}
+          onChange={setPrazo}
+          erro={erroPrazo === 'Informe o prazo para as correções.' ? erroPrazo : undefined}
+          obrigatorio
+        />
+      </Modal>
     </>
   )
 }
