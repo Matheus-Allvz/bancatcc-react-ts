@@ -124,3 +124,24 @@ export function validarProfessor(form: FormProfessor): Erros<FormProfessor> {
   }
   return erros
 }
+
+export interface FormAluno {
+  nome: string
+  email: string
+  senha: string
+  matricula: string
+  /** id do curso, como texto vindo do Select */
+  cursoId: string
+}
+
+/** Aluno: nome, e-mail (formato), senha, matrícula e curso são obrigatórios. */
+export function validarAluno(form: FormAluno): Erros<FormAluno> {
+  const erros: Erros<FormAluno> = {}
+  if (vazio(form.nome)) erros.nome = 'Informe o nome.'
+  if (vazio(form.email)) erros.email = 'Informe o e-mail.'
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) erros.email = 'Informe um e-mail válido.'
+  if (vazio(form.senha)) erros.senha = 'Informe a senha.'
+  if (vazio(form.matricula)) erros.matricula = 'Informe a matrícula.'
+  if (vazio(form.cursoId)) erros.cursoId = 'Selecione o curso.'
+  return erros
+}
