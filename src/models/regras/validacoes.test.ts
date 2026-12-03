@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { validarNota, validarPeriodo, validarProfessor, validarSala, validarTcc } from './validacoes'
+import { validarCurso, validarNota, validarPeriodo, validarProfessor, validarSala, validarTcc } from './validacoes'
 
 const periodo = {
   descricao: '2026-2',
@@ -87,6 +87,14 @@ describe('validarSala', () => {
       'capacidade',
       'nome',
     ])
+  })
+})
+
+describe('validarCurso', () => {
+  it('curso completo passa e campos vazios geram erro por campo', () => {
+    expect(validarCurso({ nome: 'SI', codigo: 'SI', coordenadorId: '3' })).toEqual({})
+    const erros = validarCurso({ nome: '', codigo: ' ', coordenadorId: '' })
+    expect(Object.keys(erros).sort()).toEqual(['codigo', 'coordenadorId', 'nome'])
   })
 })
 

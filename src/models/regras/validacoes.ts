@@ -93,6 +93,22 @@ export interface FormProfessor {
   instituicao_origem: string
 }
 
+export interface FormCurso {
+  nome: string
+  codigo: string
+  /** id do coordenador, como texto vindo do Select */
+  coordenadorId: string
+}
+
+/** Curso: nome, código e coordenador responsável são obrigatórios. */
+export function validarCurso(form: FormCurso): Erros<FormCurso> {
+  const erros: Erros<FormCurso> = {}
+  if (vazio(form.nome)) erros.nome = 'Informe o nome.'
+  if (vazio(form.codigo)) erros.codigo = 'Informe o código.'
+  if (vazio(form.coordenadorId)) erros.coordenadorId = 'Selecione o coordenador.'
+  return erros
+}
+
 /** Externo habilita (e exige) `instituicao_origem`; interno ignora o campo. */
 export function validarProfessor(form: FormProfessor): Erros<FormProfessor> {
   const erros: Erros<FormProfessor> = {}
