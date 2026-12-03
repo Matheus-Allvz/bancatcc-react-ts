@@ -69,8 +69,8 @@ export default function Salas() {
     return (valor: string) => setForm({ ...form, [nome]: valor })
   }
 
-  async function salvar(evento: FormEvent) {
-    evento.preventDefault()
+  async function salvar(evento?: FormEvent) {
+    evento?.preventDefault()
     const novosErros = validarSala(form)
     setErros(novosErros)
     if (Object.keys(novosErros).length > 0) return
@@ -163,7 +163,7 @@ export default function Salas() {
             <Button variante="secondary" onClick={() => setFormAberto(false)}>
               Cancelar
             </Button>
-            <Button carregando={salvando} onClick={() => document.getElementById('form-sala')?.requestSubmit()}>
+            <Button carregando={salvando} onClick={() => salvar()}>
               Salvar
             </Button>
           </>
