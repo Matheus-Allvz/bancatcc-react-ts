@@ -10,7 +10,7 @@ export interface ItemMenu {
  * T-039 liga `disponibilidade`; T-038 liga `notificacoes`.
  */
 export const BONUS_NO_MENU = {
-  disponibilidade: false,
+  disponibilidade: true,
   notificacoes: false,
 }
 
