@@ -12,8 +12,10 @@ import { useAuth } from '../context/authContexto'
 import { MODALIDADES_BANCA } from '../models'
 import type { ArquivoTcc, ModalidadeBanca, PeriodoLetivo, Sala, Tcc } from '../models'
 import { DURACAO_PADRAO_MINUTOS, validarSolicitacaoBanca, type FormSolicitacaoBanca } from '../models/regras/banca'
+import { horariosLivresEmComum, type Intervalo } from '../models/regras/disponibilidade'
 import { arquivoService } from '../services/arquivoService'
 import { bancaService } from '../services/bancaService'
+import { disponibilidadeService } from '../services/disponibilidadeService'
 import { RegraError } from '../services/erros'
 import { periodoService } from '../services/periodoService'
 import { professorService, type ProfessorComUsuario } from '../services/professorService'
@@ -24,6 +26,25 @@ const ROTULO_MODALIDADE: Record<ModalidadeBanca, string> = {
   PRESENCIAL: 'Presencial',
   REMOTA: 'Remota',
   HIBRIDA: 'Híbrida',
+}
+
+/** "AAAA-MM-DDTHH:mm:ss" → ms, lendo os números (sem `new Date(texto)`, que depende do fuso). */
+function paraMs(iso: string): number {
+  const [data, hora = '00:00:00'] = iso.split('T')
+  const [ano, mes, dia] = data.split('-').map(Number)
+  const [h, m, s = 0] = hora.split(':').map(Number)
+  return Date.UTC(ano, mes - 1, dia, h, m, s)
+}
+
+function minutosEntre(inicio: string, fim: string): number {
+  return (paraMs(fim) - paraMs(inicio)) / 60000
+}
+
+/** "2026-11-01T10:30:00" → "01/11/2026 10:30". */
+function formatarDataHora(iso: string): string {
+  const [data, hora = ''] = iso.split('T')
+  const [ano, mes, dia] = data.split('-')
+  return `${dia}/${mes}/${ano} ${hora.slice(0, 5)}`.trim()
 }
 
 /** Campos como o formulário os guarda (tudo texto, vindo de Inputs e Selects). */
@@ -66,6 +87,8 @@ export default function SolicitarBanca() {
   const [erros, setErros] = useState<Partial<Record<keyof FormSolicitacaoBanca, string>>>({})
   const [mensagem, setMensagem] = useState('')
   const [salvando, setSalvando] = useState(false)
+  // null = ainda não há 2 avaliadores escolhidos (ou falha ao carregar): mostra o campo de data livre.
+  const [livres, setLivres] = useState<Intervalo[] | null>(null)
 
   useEffect(() => {
     tccService
@@ -89,8 +112,31 @@ export default function SolicitarBanca() {
       .finally(() => setCarregando(false))
   }, [tccId])
 
+  // Horários livres em comum entre o presidente (orientador) e os 2 avaliadores escolhidos.
+  const orientadorId = tcc?.orientadorId
+  useEffect(() => {
+    if (orientadorId === undefined || campos.avaliador1 === '' || campos.avaliador2 === '') {
+      setLivres(null)
+      return
+    }
+    let atual = true
+    const ids = [orientadorId, Number(campos.avaliador1), Number(campos.avaliador2)]
+    Promise.all(ids.map((id) => disponibilidadeService.listarPorProfessor(id)))
+      .then((listas) => {
+        if (atual) setLivres(horariosLivresEmComum(listas))
+      })
+      .catch(() => {
+        if (atual) setLivres(null)
+      })
+    return () => {
+      atual = false
+    }
+  }, [orientadorId, campos.avaliador1, campos.avaliador2])
+
   function mudar(campo: keyof CamposBanca, valor: string) {
-    setCampos({ ...campos, [campo]: valor })
+    // Trocar um avaliador muda os horários livres, então a data escolhida é limpa.
+    const limpaData = campo === 'avaliador1' || campo === 'avaliador2'
+    setCampos({ ...campos, [campo]: valor, ...(limpaData ? { data_hora_inicio: '' } : {}) })
   }
 
   async function enviar(evento: FormEvent) {
@@ -140,6 +186,10 @@ export default function SolicitarBanca() {
     .map((p) => ({ valor: String(p.id), rotulo: p.usuario.nome }))
   const opcoesSala = salas.map((s) => ({ valor: String(s.id), rotulo: `${s.nome} (bloco ${s.bloco})` }))
   const opcoesModalidade = MODALIDADES_BANCA.map((m) => ({ valor: m, rotulo: ROTULO_MODALIDADE[m] }))
+
+  // Só os horários em que a duração da defesa cabe.
+  const duracao = Number(campos.duracao_minutos)
+  const horariosOferecidos = (livres ?? []).filter((h) => minutosEntre(h.inicio, h.fim) >= duracao)
 
   const mostraSala = campos.modalidade === 'PRESENCIAL' || campos.modalidade === 'HIBRIDA'
   const mostraLink = campos.modalidade === 'REMOTA' || campos.modalidade === 'HIBRIDA'
@@ -197,15 +247,6 @@ export default function SolicitarBanca() {
           <div className="mb-3">
             <Card titulo="Defesa">
               <Input
-                rotulo="Data e hora"
-                nome="data_hora_inicio"
-                tipo="datetime-local"
-                valor={campos.data_hora_inicio}
-                onChange={(v) => mudar('data_hora_inicio', v)}
-                erro={erros.data_hora_inicio}
-                obrigatorio
-              />
-              <Input
                 rotulo="Duração (min)"
                 nome="duracao_minutos"
                 tipo="number"
@@ -215,6 +256,39 @@ export default function SolicitarBanca() {
                 erro={erros.duracao_minutos}
                 obrigatorio
               />
+              {horariosOferecidos.length > 0 ? (
+                <Select
+                  rotulo="Horário livre em comum"
+                  nome="data_hora_inicio"
+                  opcoes={horariosOferecidos.map((h) => ({
+                    valor: h.inicio,
+                    rotulo: `${formatarDataHora(h.inicio)} até ${formatarDataHora(h.fim)}`,
+                  }))}
+                  valor={campos.data_hora_inicio}
+                  onChange={(v) => mudar('data_hora_inicio', v)}
+                  erro={erros.data_hora_inicio}
+                  ajuda="Só aparecem os horários em que o presidente e os dois avaliadores estão livres. A defesa começa no início do horário escolhido."
+                  obrigatorio
+                />
+              ) : (
+                <>
+                  {livres !== null && (
+                    <Alert variante="warning">
+                      Não há horário livre em comum entre os três membros (com a duração informada). Informe a data
+                      manualmente.
+                    </Alert>
+                  )}
+                  <Input
+                    rotulo="Data e hora"
+                    nome="data_hora_inicio"
+                    tipo="datetime-local"
+                    valor={campos.data_hora_inicio}
+                    onChange={(v) => mudar('data_hora_inicio', v)}
+                    erro={erros.data_hora_inicio}
+                    obrigatorio
+                  />
+                </>
+              )}
               <Select
                 rotulo="Modalidade"
                 nome="modalidade"
