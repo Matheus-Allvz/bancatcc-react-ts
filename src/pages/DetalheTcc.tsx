@@ -7,8 +7,9 @@ import { EstadoVazio } from '../components/EstadoVazio'
 import { Spinner } from '../components/Spinner'
 import { Table } from '../components/Table'
 import { useAuth } from '../context/authContexto'
-import type { ArquivoTcc, Tcc, TipoArquivo } from '../models'
+import type { ArquivoTcc, Banca, Tcc, TipoArquivo } from '../models'
 import { arquivoService } from '../services/arquivoService'
+import { bancaService } from '../services/bancaService'
 import { professorService, type ProfessorComUsuario } from '../services/professorService'
 import { tccService } from '../services/tccService'
 
@@ -37,16 +38,25 @@ export default function DetalheTcc() {
   const [tcc, setTcc] = useState<Tcc | null>(null)
   const [arquivos, setArquivos] = useState<ArquivoTcc[]>([])
   const [professores, setProfessores] = useState<ProfessorComUsuario[]>([])
+  const [banca, setBanca] = useState<Banca | null>(null)
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
   const [sucesso, setSucesso] = useState<string>((location.state as { sucesso?: string } | null)?.sucesso ?? '')
 
   useEffect(() => {
-    Promise.all([tccService.buscarPorId(tccId), arquivoService.listarPorTcc(tccId), professorService.listarComUsuario()])
-      .then(([dadosTcc, versoes, listaProfessores]) => {
+    Promise.all([
+      tccService.buscarPorId(tccId),
+      arquivoService.listarPorTcc(tccId),
+      professorService.listarComUsuario(),
+      bancaService.listar({ tccId }),
+    ])
+      .then(([dadosTcc, versoes, listaProfessores, listaBancas]) => {
         setTcc(dadosTcc)
         setArquivos(versoes)
         setProfessores(listaProfessores)
+        // A banca que vale é a mais recente que não foi cancelada.
+        const validas = listaBancas.filter((b) => b.status !== 'CANCELADA')
+        setBanca(validas.length > 0 ? validas[validas.length - 1] : null)
       })
       .catch(() => setErro('Não foi possível carregar o TCC. Verifique se a API está no ar (porta 3001).'))
       .finally(() => setCarregando(false))
@@ -115,6 +125,27 @@ export default function DetalheTcc() {
           </dl>
         </Card>
       </div>
+
+      {banca && (
+        <div className="mb-3">
+          <Card titulo="Banca" acoesCabecalho={<Badge status={banca.status} />}>
+            <dl className="mb-0">
+              <dt>Data e hora</dt>
+              <dd className={banca.status === 'REALIZADA' ? '' : 'mb-0'}>{formatarDataHora(banca.data_hora_inicio)}</dd>
+              {banca.status === 'REALIZADA' && banca.nota_final != null && banca.resultado && (
+                <>
+                  <dt>Nota final</dt>
+                  <dd>{banca.nota_final.toFixed(2).replace('.', ',')}</dd>
+                  <dt>Resultado</dt>
+                  <dd className="mb-0">
+                    <Badge status={banca.resultado} />
+                  </dd>
+                </>
+              )}
+            </dl>
+          </Card>
+        </div>
+      )}
 
       <Card titulo="Histórico de versões">
         <Table
