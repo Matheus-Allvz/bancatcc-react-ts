@@ -8,6 +8,7 @@ import {
 import { validarNota } from '../models/regras/validacoes'
 import { api } from './api'
 import { RegraError } from './erros'
+import { notificacaoService } from './notificacaoService'
 
 export interface FormAvaliacao {
   bancaId: number
@@ -88,7 +89,14 @@ export const avaliacaoService = {
       nota_final: apuracao.notaFinal,
       resultado: apuracao.resultado,
     })
-    await api.patch<Tcc>(`/tccs/${banca.tccId}`, { status: statusTccPorResultado(apuracao.resultado) })
+    const tcc = await api.patch<Tcc>(`/tccs/${banca.tccId}`, { status: statusTccPorResultado(apuracao.resultado) })
+
+    // Notificação é um extra: se falhar, a apuração já foi gravada.
+    try {
+      await notificacaoService.notificarResultado(banca, tcc, membros, apuracao.notaFinal, apuracao.resultado)
+    } catch {
+      // ignora
+    }
     return true
   },
 

@@ -22,7 +22,7 @@ export function Navbar({ usuario, onSair, naoLidas, onAbrirMenu }: NavbarProps) 
         <div className="ms-auto d-flex align-items-center gap-3 text-white">
           {naoLidas !== undefined && naoLidas > 0 && (
             <span className="position-relative" role="status" aria-label={`Notificações, ${naoLidas} não lidas`}>
-              <span aria-hidden="true">🔔</span>
+              <i className="bi bi-bell" aria-hidden="true" />
               <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger" aria-hidden="true">
                 {naoLidas}
               </span>

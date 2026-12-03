@@ -9,6 +9,7 @@ import {
 import { verificarConflitoSala } from '../models/regras/conflito'
 import { api, type Query } from './api'
 import { RegraError } from './erros'
+import { notificacaoService } from './notificacaoService'
 
 /** Status em que a banca ainda pode ser confirmada, reagendada ou cancelada. */
 const STATUS_ABERTOS = ['SOLICITADA', 'CONFIRMADA', 'REAGENDADA']
@@ -76,8 +77,16 @@ export const bancaService = {
       status: 'SOLICITADA',
       criado_em: new Date().toISOString(),
     })
+    const membros: MembroBanca[] = []
     for (const membro of montarMembrosBanca(tcc, form)) {
-      await api.post<MembroBanca>('/membrosBanca', { ...membro, bancaId: banca.id })
+      membros.push(await api.post<MembroBanca>('/membrosBanca', { ...membro, bancaId: banca.id }))
+    }
+
+    // Notificação é um extra: se falhar, a banca já foi criada e segue valendo.
+    try {
+      await notificacaoService.notificarConvites(banca, tcc.titulo, membros)
+    } catch {
+      // ignora
     }
     return banca
   },
