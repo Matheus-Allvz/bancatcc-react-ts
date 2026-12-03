@@ -68,7 +68,7 @@ export default function EnvioPdf() {
     setEnviando(true)
     try {
       await arquivoService.registrarVersao(tcc.id, tipo as TipoArquivo, arquivo, usuario.usuarioId)
-      navigate(`/aluno/tccs/${tcc.id}`, { state: { mensagem: 'PDF enviado com sucesso.' } })
+      navigate(`/aluno/tccs/${tcc.id}`, { state: { sucesso: 'PDF enviado com sucesso.' } })
     } catch {
       setMensagem('Não foi possível enviar o PDF. Tente de novo.')
       setEnviando(false)
