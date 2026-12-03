@@ -1,0 +1,17 @@
+/* Impressão da ata: some a navegação e os botões, fica só o documento. */
+@media print {
+  .navbar,
+  .btcc-sidebar,
+  .btcc-no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .card {
+    box-shadow: none;
+    border: 0;
+  }
+}

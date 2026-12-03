@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Alert } from '../components/Alert'
 import { Badge } from '../components/Badge'
 import { Button } from '../components/Button'
@@ -182,6 +183,13 @@ export default function AgendaBancas() {
             render: (l) => {
               const status = l.banca.status
               const aberta = status === 'SOLICITADA' || status === 'CONFIRMADA' || status === 'REAGENDADA'
+              if (status === 'REALIZADA') {
+                return (
+                  <Link className="btn btn-outline-primary btn-sm" to={`/bancas/${l.banca.id}/ata`}>
+                    Ata
+                  </Link>
+                )
+              }
               if (!aberta) return '—'
               return (
                 <div className="d-flex gap-2 justify-content-end">
