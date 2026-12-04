@@ -26,11 +26,7 @@ function proximaAcao(t: Tcc) {
       </Link>
     )
   }
-  return (
-    <Link className="btn btn-sm btn-outline-primary" to={`/aluno/tccs/${t.id}`}>
-      Ver detalhes
-    </Link>
-  )
+  return '—'
 }
 
 export default function PainelAluno() {
@@ -63,6 +59,14 @@ export default function PainelAluno() {
   const colunas = [
     { cabecalho: 'Título', render: (t: Tcc) => t.titulo },
     { cabecalho: 'Status', render: (t: Tcc) => <Badge status={t.status} /> },
+    {
+      cabecalho: 'Detalhes',
+      render: (t: Tcc) => (
+        <Link className="btn btn-sm btn-outline-primary" to={`/aluno/tccs/${t.id}`}>
+          Ver detalhes
+        </Link>
+      ),
+    },
     { cabecalho: 'Próxima ação', alinhamento: 'end' as const, render: proximaAcao },
   ]
 
