@@ -94,6 +94,46 @@ describe('bancaService.confirmar / reagendar / cancelar', () => {
     expect(chamadas.find((c) => c.caminho === '/tccs/1' && c.metodo === 'PATCH')?.corpo).toEqual({ status: 'APTO_BANCA' })
   })
 
+  it('reagendar para fora da janela do período é recusado e não grava', async () => {
+    const chamadas = fingirApi({
+      'GET /bancas/4': banca,
+      'GET /tccs/1': { id: 1, periodoId: 1, status: 'AGENDADO' },
+      'GET /periodos/1': periodo,
+    })
+    await expect(bancaService.reagendar(4, 'COORDENADOR', '2028-05-01T10:00')).rejects.toBeInstanceOf(RegraError)
+    expect(chamadas.some((c) => c.metodo === 'PATCH')).toBe(false)
+  })
+
+  it('reagendar banca REMOTA não aceita sala', async () => {
+    const remota = { ...banca, modalidade: 'REMOTA', salaId: undefined }
+    const chamadas = fingirApi({
+      'GET /bancas/4': remota,
+      'GET /bancas': [remota],
+      'GET /tccs/1': { id: 1, periodoId: 1, status: 'AGENDADO' },
+      'GET /periodos/1': periodo,
+    })
+    await bancaService.reagendar(4, 'COORDENADOR', '2026-12-11T10:00', 3)
+    const corpo = chamadas.find((c) => c.caminho === '/bancas/4' && c.metodo === 'PATCH')?.corpo
+    expect(corpo).not.toHaveProperty('salaId')
+  })
+
+  it('confirmar cria notificação AGENDAMENTO para o aluno e para os membros', async () => {
+    const chamadas = fingirApi({
+      'GET /bancas/4': { ...banca, status: 'SOLICITADA' },
+      'PATCH /bancas/4': { ...banca, status: 'CONFIRMADA' },
+      'GET /tccs/1': { id: 1, alunoId: 5, titulo: 'Meu TCC' },
+      'GET /membrosBanca': [{ id: 1, professorId: 10 }, { id: 2, professorId: 20 }],
+      'GET /alunos/5': { id: 5, usuarioId: 50 },
+      'GET /professores/10': { id: 10, usuarioId: 100 },
+      'GET /professores/20': { id: 20, usuarioId: 200 },
+    })
+    await bancaService.confirmar(4, 'COORDENADOR')
+    const avisos = chamadas.filter((c) => c.metodo === 'POST' && c.caminho === '/notificacoes').map((c) => c.corpo)
+    expect(avisos).toHaveLength(3)
+    expect(avisos.map((a) => (a as { usuarioId: number }).usuarioId)).toEqual([50, 100, 200])
+    expect(avisos[0]).toMatchObject({ tipo: 'AGENDAMENTO', bancaId: 4, lida: false })
+  })
+
   it('cancelar banca REALIZADA é recusado', async () => {
     fingirApi({ 'GET /bancas/4': { ...banca, status: 'REALIZADA' } })
     await expect(bancaService.cancelar(4, 'COORDENADOR')).rejects.toBeInstanceOf(RegraError)

@@ -25,6 +25,19 @@ async function liberarTcc(tccId: number) {
   if (tcc.status === 'AGENDADO') await api.patch<Tcc>(`/tccs/${tccId}`, { status: 'APTO_BANCA' })
 }
 
+/** Avisa o aluno e os membros da banca (extra: se falhar, a ação já foi gravada e segue valendo). */
+async function avisarAgendamento(banca: Banca, acao: 'confirmada' | 'reagendada' | 'cancelada') {
+  try {
+    const [tcc, membros] = await Promise.all([
+      api.get<Tcc>(`/tccs/${banca.tccId}`),
+      api.get<MembroBanca[]>('/membrosBanca', { bancaId: banca.id }),
+    ])
+    await notificacaoService.notificarAgendamento(banca, tcc, membros, acao)
+  } catch {
+    // ignora
+  }
+}
+
 export const bancaService = {
   listar(filtros?: Query): Promise<Banca[]> {
     return api.get<Banca[]>('/bancas', filtros)
@@ -101,6 +114,7 @@ export const bancaService = {
     }
     const atualizada = await api.patch<Banca>(`/bancas/${id}`, { status: 'CONFIRMADA' })
     await api.patch<Tcc>(`/tccs/${banca.tccId}`, { status: 'AGENDADO' })
+    await avisarAgendamento(atualizada, 'confirmada')
     return atualizada
   },
 
@@ -112,7 +126,16 @@ export const bancaService = {
       throw new RegraError('Só é possível reagendar uma banca solicitada, confirmada ou reagendada.')
     }
 
-    const salaId = novaSalaId === undefined ? banca.salaId : novaSalaId
+    // A nova data precisa estar na janela de agendamento do período do TCC (como na solicitação).
+    const tcc = await api.get<Tcc>(`/tccs/${banca.tccId}`)
+    const periodo = await api.get<PeriodoLetivo>(`/periodos/${tcc.periodoId}`)
+    const dia = novaDataHora.slice(0, 10)
+    if (dia < periodo.inicio_agendamento || dia > periodo.fim_agendamento) {
+      throw new RegraError('A data está fora da janela de agendamento do período letivo.')
+    }
+
+    // Banca remota não usa sala: a sala atual é mantida, qualquer sala informada é ignorada.
+    const salaId = banca.modalidade === 'REMOTA' || novaSalaId === undefined ? banca.salaId : novaSalaId
     const todas = await api.get<Banca[]>('/bancas')
     const conflito = verificarConflitoSala(
       { salaId, data_hora_inicio: novaDataHora, duracao_minutos: banca.duracao_minutos },
@@ -129,6 +152,7 @@ export const bancaService = {
       status: 'REAGENDADA',
     })
     await liberarTcc(banca.tccId)
+    await avisarAgendamento(atualizada, 'reagendada')
     return atualizada
   },
 
@@ -141,6 +165,7 @@ export const bancaService = {
     }
     const atualizada = await api.patch<Banca>(`/bancas/${id}`, { status: 'CANCELADA' })
     await liberarTcc(banca.tccId)
+    await avisarAgendamento(atualizada, 'cancelada')
     return atualizada
   },
 }

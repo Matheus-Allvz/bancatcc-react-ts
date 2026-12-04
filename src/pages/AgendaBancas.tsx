@@ -245,14 +245,17 @@ export default function AgendaBancas() {
               erro={erroData}
               obrigatorio
             />
-            <Select
-              rotulo="Sala"
-              nome="novaSala"
-              placeholder="Manter a sala atual"
-              opcoes={salas.map((s) => ({ valor: String(s.id), rotulo: s.nome }))}
-              valor={novaSala}
-              onChange={setNovaSala}
-            />
+            {/* Banca remota não usa sala. */}
+            {acao.linha.banca.modalidade !== 'REMOTA' && (
+              <Select
+                rotulo="Sala"
+                nome="novaSala"
+                placeholder="Manter a sala atual"
+                opcoes={salas.map((s) => ({ valor: String(s.id), rotulo: s.nome }))}
+                valor={novaSala}
+                onChange={setNovaSala}
+              />
+            )}
           </>
         )}
       </Modal>
