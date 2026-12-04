@@ -136,6 +136,7 @@ export default function MinhasBancas() {
         </div>
       )
     }
+    if (l.banca.status === 'CANCELADA') return 'Cancelada'
     if (l.jaAvaliei) return 'Já avaliada'
     if (l.banca.status !== 'CONFIRMADA') return 'Aguardando confirmação'
     return (
