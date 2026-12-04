@@ -30,6 +30,28 @@ async function usuarioDoProfessor(professorId: number): Promise<number> {
   return (await api.get<Professor>(`/professores/${professorId}`)).usuarioId
 }
 
+/** "2026-11-01T10:30:00" → "01/11/2026 10:30" (sem criar Date, para não mudar o fuso). */
+function formatarDataHora(iso: string): string {
+  const [data, hora = ''] = iso.split('T')
+  const [ano, mes, dia] = data.split('-')
+  return `${dia}/${mes}/${ano} ${hora.slice(0, 5)}`.trim()
+}
+
+/** Uma notificação para o aluno do TCC e uma para cada membro da banca. */
+async function avisarAlunoEMembros(
+  banca: Banca,
+  tcc: Tcc,
+  membros: MembroBanca[],
+  tipo: TipoNotificacao,
+  mensagem: string,
+) {
+  const aluno = await api.get<Aluno>(`/alunos/${tcc.alunoId}`)
+  await criar(aluno.usuarioId, banca.id, tipo, mensagem)
+  for (const membro of membros) {
+    await criar(await usuarioDoProfessor(membro.professorId), banca.id, tipo, mensagem)
+  }
+}
+
 export const notificacaoService = {
   /** Notificações do usuário, da mais nova para a mais antiga. */
   async listar(usuarioId: number): Promise<Notificacao[]> {
@@ -72,11 +94,22 @@ export const notificacaoService = {
     const mensagem = `A banca do TCC "${tcc.titulo}" foi realizada: nota final ${notaFinal
       .toFixed(2)
       .replace('.', ',')} — ${ROTULO_RESULTADO[resultado]}.`
+    await avisarAlunoEMembros(banca, tcc, membros, 'RESULTADO', mensagem)
+  },
 
-    const aluno = await api.get<Aluno>(`/alunos/${tcc.alunoId}`)
-    await criar(aluno.usuarioId, banca.id, 'RESULTADO', mensagem)
-    for (const membro of membros) {
-      await criar(await usuarioDoProfessor(membro.professorId), banca.id, 'RESULTADO', mensagem)
+  /** AGENDAMENTO: o aluno e os membros são avisados quando a banca é confirmada, reagendada ou cancelada. */
+  async notificarAgendamento(
+    banca: Banca,
+    tcc: Tcc,
+    membros: MembroBanca[],
+    acao: 'confirmada' | 'reagendada' | 'cancelada',
+  ): Promise<void> {
+    const quando = formatarDataHora(banca.data_hora_inicio)
+    const textos = {
+      confirmada: `A banca do TCC "${tcc.titulo}" foi confirmada para ${quando}.`,
+      reagendada: `A banca do TCC "${tcc.titulo}" foi reagendada para ${quando}. Aguarde a nova confirmação.`,
+      cancelada: `A banca do TCC "${tcc.titulo}" marcada para ${quando} foi cancelada.`,
     }
+    await avisarAlunoEMembros(banca, tcc, membros, 'AGENDAMENTO', textos[acao])
   },
 }
