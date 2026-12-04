@@ -110,7 +110,9 @@ export default function AvaliacaoBanca() {
   const presidente = meuMembro?.papel === 'PRESIDENTE'
   const jaAvaliei = dados?.avaliacoes.some((a) => a.membroBancaId === meuMembro?.id) ?? false
   // Algum outro titular já pediu correções: o presidente precisa informar o prazo.
-  const outroExigiu = dados?.avaliacoes.some((a) => exigeCorrecoes(a.parecer)) ?? false
+  // Só avaliações de titulares contam (o suplente é ignorado, como na apuração).
+  const idsTitulares = dados?.membros.filter((m) => m.papel !== 'SUPLENTE').map((m) => m.id) ?? []
+  const outroExigiu = dados?.avaliacoes.some((a) => idsTitulares.includes(a.membroBancaId) && exigeCorrecoes(a.parecer)) ?? false
   const precisaPrazo = correcoes || outroExigiu
 
   if (carregando) return <Spinner mensagem="Carregando banca…" />
@@ -142,7 +144,7 @@ export default function AvaliacaoBanca() {
       {banca.status === 'REALIZADA' && banca.nota_final != null && banca.resultado && (
         <div className="mb-3">
           <Card titulo="Resultado">
-            Nota final {String(banca.nota_final).replace('.', ',')} · <Badge status={banca.resultado} />
+            Nota final {banca.nota_final.toFixed(2).replace('.', ',')} · <Badge status={banca.resultado} />
           </Card>
         </div>
       )}
