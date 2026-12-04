@@ -30,21 +30,23 @@ export default function Notificacoes() {
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
 
-  async function carregar() {
-    if (!usuario) return
-    setLista(await notificacaoService.listar(usuario.usuarioId))
-  }
+  // Para recarregar a lista depois de marcar como lida, basta somar 1 a este contador.
+  const [recarga, setRecarga] = useState(0)
+  const usuarioId = usuario?.usuarioId
 
   useEffect(() => {
-    carregar()
+    if (usuarioId === undefined) return
+    notificacaoService
+      .listar(usuarioId)
+      .then(setLista)
       .catch(() => setErro('Não foi possível carregar as notificações.'))
       .finally(() => setCarregando(false))
-  }, [usuario?.usuarioId])
+  }, [usuarioId, recarga])
 
   async function marcar(acao: () => Promise<void>) {
     try {
       await acao()
-      await carregar()
+      setRecarga((n) => n + 1)
     } catch {
       setErro('Não foi possível atualizar as notificações.')
     }

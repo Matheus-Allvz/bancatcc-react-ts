@@ -51,18 +51,18 @@ export default function AprovacaoPdf() {
   const [observacao, setObservacao] = useState('')
   const [salvando, setSalvando] = useState(false)
 
-  async function carregar() {
-    const [dadosTcc, versoes] = await Promise.all([tccService.buscarPorId(tccId), arquivoService.listarPorTcc(tccId)])
-    setTcc(dadosTcc)
-    setArquivos(versoes)
-    return dadosTcc
-  }
+  // Para recarregar o TCC e as versões depois de uma decisão, basta somar 1 a este contador.
+  const [recarga, setRecarga] = useState(0)
 
   useEffect(() => {
-    carregar()
+    Promise.all([tccService.buscarPorId(tccId), arquivoService.listarPorTcc(tccId)])
+      .then(([dadosTcc, versoes]) => {
+        setTcc(dadosTcc)
+        setArquivos(versoes)
+      })
       .catch(() => setErro('Não foi possível carregar o TCC.'))
       .finally(() => setCarregando(false))
-  }, [tccId])
+  }, [tccId, recarga])
 
   if (carregando) return <Spinner mensagem="Carregando TCC…" />
   if (!tcc) return <Alert variante="danger">{erro || 'TCC não encontrado.'}</Alert>
@@ -81,12 +81,13 @@ export default function AprovacaoPdf() {
     try {
       await arquivoService.decidir(decisao.arquivo.id, decisao.aprovar, observacao, usuario.professorId)
       const versao = decisao.arquivo.versao
-      const tccAtual = await carregar()
+      setRecarga((n) => n + 1)
       setErro('')
+      // Mesma regra do service: aprovar a pré-banca de um TCC em andamento deixa o TCC apto para banca.
+      const ficouApto = decisao.aprovar && decisao.arquivo.tipo === 'PRE_BANCA' && tcc?.status === 'EM_ANDAMENTO'
       if (!decisao.aprovar) setSucesso(`Versão ${versao} rejeitada.`)
-      else if (tccAtual.status === 'APTO_BANCA' && tcc?.status === 'EM_ANDAMENTO') {
-        setSucesso(`Versão ${versao} aprovada. O TCC agora está apto para banca.`)
-      } else setSucesso(`Versão ${versao} aprovada.`)
+      else if (ficouApto) setSucesso(`Versão ${versao} aprovada. O TCC agora está apto para banca.`)
+      else setSucesso(`Versão ${versao} aprovada.`)
     } catch (e) {
       setErro(e instanceof RegraError ? e.message : 'Não foi possível registrar a decisão.')
     }
