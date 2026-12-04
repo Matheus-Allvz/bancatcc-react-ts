@@ -87,8 +87,8 @@ export default function SolicitarBanca() {
   const [erros, setErros] = useState<Partial<Record<keyof FormSolicitacaoBanca, string>>>({})
   const [mensagem, setMensagem] = useState('')
   const [salvando, setSalvando] = useState(false)
-  // null = ainda não há 2 avaliadores escolhidos (ou falha ao carregar): mostra o campo de data livre.
-  const [livres, setLivres] = useState<Intervalo[] | null>(null)
+  // Resultado da última consulta de horários livres, com a combinação de professores a que ele se refere.
+  const [consultaLivres, setConsultaLivres] = useState<{ chave: string; lista: Intervalo[] | null } | null>(null)
 
   useEffect(() => {
     tccService
@@ -114,24 +114,29 @@ export default function SolicitarBanca() {
 
   // Horários livres em comum entre o presidente (orientador) e os 2 avaliadores escolhidos.
   const orientadorId = tcc?.orientadorId
+  const chaveMembros =
+    orientadorId !== undefined && campos.avaliador1 !== '' && campos.avaliador2 !== ''
+      ? `${orientadorId}-${campos.avaliador1}-${campos.avaliador2}`
+      : ''
+
   useEffect(() => {
-    if (orientadorId === undefined || campos.avaliador1 === '' || campos.avaliador2 === '') {
-      setLivres(null)
-      return
-    }
+    if (chaveMembros === '') return
     let atual = true
-    const ids = [orientadorId, Number(campos.avaliador1), Number(campos.avaliador2)]
+    const ids = chaveMembros.split('-').map(Number)
     Promise.all(ids.map((id) => disponibilidadeService.listarPorProfessor(id)))
       .then((listas) => {
-        if (atual) setLivres(horariosLivresEmComum(listas))
+        if (atual) setConsultaLivres({ chave: chaveMembros, lista: horariosLivresEmComum(listas) })
       })
       .catch(() => {
-        if (atual) setLivres(null)
+        if (atual) setConsultaLivres({ chave: chaveMembros, lista: null })
       })
     return () => {
       atual = false
     }
-  }, [orientadorId, campos.avaliador1, campos.avaliador2])
+  }, [chaveMembros])
+
+  // null = ainda não há 2 avaliadores escolhidos (ou falha ao carregar): mostra o campo de data livre.
+  const livres = chaveMembros !== '' && consultaLivres?.chave === chaveMembros ? consultaLivres.lista : null
 
   function mudar(campo: keyof CamposBanca, valor: string) {
     // Trocar um avaliador muda os horários livres, então a data escolhida é limpa.

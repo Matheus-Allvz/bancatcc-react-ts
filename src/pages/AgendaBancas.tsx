@@ -58,30 +58,31 @@ export default function AgendaBancas() {
   const [erroModal, setErroModal] = useState('')
   const [salvando, setSalvando] = useState(false)
 
-  async function carregar() {
-    const [bancas, tccs, alunos, usuarios, listaSalas] = await Promise.all([
+  // Para recarregar a lista depois de confirmar, reagendar ou cancelar, basta somar 1 a este contador.
+  const [recarga, setRecarga] = useState(0)
+
+  useEffect(() => {
+    Promise.all([
       bancaService.listar(),
       tccService.listar(),
       alunoService.listar(),
       usuarioService.listar(),
       salaService.listar(),
     ])
-    setSalas(listaSalas)
-    setLinhas(
-      bancas.map((banca) => {
-        const tcc = tccs.find((t) => t.id === banca.tccId)
-        const aluno = alunos.find((a) => a.id === tcc?.alunoId)
-        const user = usuarios.find((u) => u.id === aluno?.usuarioId)
-        return { banca, aluno: user?.nome ?? '—', titulo: tcc?.titulo ?? '—' }
-      }),
-    )
-  }
-
-  useEffect(() => {
-    carregar()
+      .then(([bancas, tccs, alunos, usuarios, listaSalas]) => {
+        setSalas(listaSalas)
+        setLinhas(
+          bancas.map((banca) => {
+            const tcc = tccs.find((t) => t.id === banca.tccId)
+            const aluno = alunos.find((a) => a.id === tcc?.alunoId)
+            const user = usuarios.find((u) => u.id === aluno?.usuarioId)
+            return { banca, aluno: user?.nome ?? '—', titulo: tcc?.titulo ?? '—' }
+          }),
+        )
+      })
       .catch(() => setErro('Não foi possível carregar as bancas.'))
       .finally(() => setCarregando(false))
-  }, [])
+  }, [recarga])
 
   function abrir(tipo: Acao['tipo'], linha: LinhaBanca) {
     setNovaData(linha.banca.data_hora_inicio.slice(0, 16))
@@ -114,7 +115,7 @@ export default function AgendaBancas() {
         setSucesso('Banca reagendada. Aguardando nova confirmação.')
       }
       setAcao(null)
-      await carregar()
+      setRecarga((n) => n + 1)
     } catch (e) {
       // Erros de regra (ex.: conflito de sala) aparecem dentro do modal.
       setErroModal(e instanceof RegraError ? e.message : 'Não foi possível concluir a ação.')
