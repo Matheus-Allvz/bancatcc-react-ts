@@ -118,13 +118,21 @@ export default function MinhasBancas() {
   }
 
   function acao(l: LinhaBanca) {
-    if (prazoPendente(l)) {
+    // Banca realizada: o professor chega à ata (e, se for o caso, informa o prazo pendente).
+    if (l.banca.status === 'REALIZADA') {
       return (
         <div className="d-flex align-items-center justify-content-end gap-2">
-          <Badge variante="warning">Prazo de correções pendente</Badge>
-          <Button tamanho="sm" onClick={() => abrirPrazo(l.banca)}>
-            Informar prazo
-          </Button>
+          {prazoPendente(l) && (
+            <>
+              <Badge variante="warning">Prazo de correções pendente</Badge>
+              <Button tamanho="sm" onClick={() => abrirPrazo(l.banca)}>
+                Informar prazo
+              </Button>
+            </>
+          )}
+          <Link className="btn btn-sm btn-outline-primary" to={`/bancas/${l.banca.id}/ata`}>
+            Ata
+          </Link>
         </div>
       )
     }
