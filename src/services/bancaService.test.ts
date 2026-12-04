@@ -57,6 +57,19 @@ describe('bancaService.solicitar', () => {
     expect(membros[0]).toMatchObject({ bancaId: 7, professorId: 10, papel: 'PRESIDENTE', status_convite: 'PENDENTE' })
   })
 
+  it('banca REMOTA é gravada sem a chave salaId (nunca null)', async () => {
+    const chamadas = fingirApi({
+      'GET /periodos/1': periodo,
+      'GET /bancas': [],
+      'GET /arquivos': [{ id: 1, tipo: 'PRE_BANCA', status: 'APROVADO_ORIENTADOR', versao: 1 }],
+      'POST /bancas': { id: 7 },
+    })
+    const remota: FormSolicitacaoBanca = { ...form, modalidade: 'REMOTA', salaId: null, link_remoto: 'https://x.y' }
+    await bancaService.solicitar(remota, tcc, 5)
+    const corpo = chamadas.find((c) => c.metodo === 'POST' && c.caminho === '/bancas')?.corpo
+    expect(corpo).not.toHaveProperty('salaId')
+  })
+
   it('recusa se o TCC já tem banca ativa', async () => {
     fingirApi({ 'GET /bancas': [{ id: 3, status: 'SOLICITADA' }] })
     await expect(bancaService.solicitar(form, tcc, 5)).rejects.toBeInstanceOf(RegraError)

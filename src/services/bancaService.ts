@@ -63,7 +63,7 @@ export const bancaService = {
     if (primeiroErro) throw new RegraError(primeiroErro)
 
     // Conflito de sala com outras bancas.
-    const salaId = form.modalidade === '' ? null : salaIdParaModalidade(form.modalidade, form.salaId)
+    const salaId = form.modalidade === '' ? undefined : salaIdParaModalidade(form.modalidade, form.salaId)
     const todas = await api.get<Banca[]>('/bancas')
     const conflito = verificarConflitoSala(
       { salaId, data_hora_inicio: form.data_hora_inicio, duracao_minutos: form.duracao_minutos },
@@ -119,7 +119,7 @@ export const bancaService = {
   },
 
   /** Coordenador muda data e/ou sala na mesma banca, que passa a REAGENDADA. */
-  async reagendar(id: number, perfil: PerfilUsuario, novaDataHora: string, novaSalaId?: number | null): Promise<Banca> {
+  async reagendar(id: number, perfil: PerfilUsuario, novaDataHora: string, novaSalaId?: number): Promise<Banca> {
     exigirCoordenador(perfil)
     const banca = await api.get<Banca>(`/bancas/${id}`)
     if (!STATUS_ABERTOS.includes(banca.status)) {

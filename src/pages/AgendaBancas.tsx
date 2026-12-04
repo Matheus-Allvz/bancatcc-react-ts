@@ -126,7 +126,7 @@ export default function AgendaBancas() {
   if (carregando) return <Spinner mensagem="Carregando bancas…" />
 
   const visiveis = filtro === '' ? linhas : linhas.filter((l) => l.banca.status === filtro)
-  const nomeSala = (id: number | null) => salas.find((s) => s.id === id)?.nome
+  const nomeSala = (id: number | undefined) => salas.find((s) => s.id === id)?.nome
 
   const titulos = { confirmar: 'Confirmar banca', reagendar: 'Reagendar banca', cancelar: 'Cancelar banca' }
 

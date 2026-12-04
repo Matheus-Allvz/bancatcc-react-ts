@@ -52,9 +52,9 @@ function vazio(valor: string | null | undefined): boolean {
   return valor === undefined || valor === null || valor.trim() === ''
 }
 
-/** REMOTA não usa sala: força `null`. */
-export function salaIdParaModalidade(modalidade: ModalidadeBanca, salaId: number | null): number | null {
-  return modalidade === 'REMOTA' ? null : salaId
+/** REMOTA não usa sala: devolve undefined (a chave salaId é omitida, nunca gravada como null). */
+export function salaIdParaModalidade(modalidade: ModalidadeBanca, salaId: number | null): number | undefined {
+  return modalidade === 'REMOTA' || salaId === null ? undefined : salaId
 }
 
 /** Valida a solicitação; objeto vazio = válido. Datas por comparação de texto. */

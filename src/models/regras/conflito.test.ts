@@ -42,7 +42,7 @@ describe('verificarConflitoSala', () => {
     expect(verificarConflitoSala(candidata('2026-12-10T14:00:00', 2), [existente])).toBeNull()
     expect(verificarConflitoSala(candidata('2026-12-10T14:00:00', null), [existente])).toBeNull()
     expect(
-      verificarConflitoSala(candidata('2026-12-10T14:00:00'), [banca({ salaId: null })]),
+      verificarConflitoSala(candidata('2026-12-10T14:00:00'), [banca({ salaId: undefined })]),
     ).toBeNull()
   })
 

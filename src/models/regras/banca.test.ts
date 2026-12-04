@@ -115,7 +115,7 @@ describe('validarSolicitacaoBanca', () => {
   })
 
   it('AC_010_8_remota_forca_sala_nula', () => {
-    expect(salaIdParaModalidade('REMOTA', 5)).toBeNull()
+    expect(salaIdParaModalidade('REMOTA', 5)).toBeUndefined()
     expect(salaIdParaModalidade('PRESENCIAL', 5)).toBe(5)
     expect(salaIdParaModalidade('HIBRIDA', 5)).toBe(5)
   })

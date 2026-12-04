@@ -10,7 +10,8 @@ export type ResultadoBanca = (typeof RESULTADOS_BANCA)[number]
 export interface Banca {
   id: number
   tccId: number
-  salaId: number | null
+  /** Omitida em banca remota (não gravar null: o JSON Server 0.17.4 dá erro 500 no DELETE com FK nula). */
+  salaId?: number
   arquivoAvaliadoId: number
   /** ISO 8601 local, ex.: 2026-12-10T14:00:00 */
   data_hora_inicio: string

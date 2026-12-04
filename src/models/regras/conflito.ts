@@ -1,7 +1,8 @@
 import type { Banca } from '../Banca'
 
 export interface BancaCandidata {
-  salaId: number | null
+  /** Sem sala (banca remota) não há conflito. */
+  salaId?: number | null
   /** ISO local sem fuso, ex.: 2026-12-10T14:00:00 */
   data_hora_inicio: string
   duracao_minutos: number
@@ -30,7 +31,7 @@ export function verificarConflitoSala(
   existentes: Banca[],
   ignorarBancaId?: number,
 ): Banca | null {
-  if (candidata.salaId === null) return null
+  if (candidata.salaId === null || candidata.salaId === undefined) return null
 
   const iniA = paraMs(candidata.data_hora_inicio)
   const fimA = iniA + candidata.duracao_minutos * MINUTO_MS

@@ -4,7 +4,8 @@ export type TipoNotificacao = (typeof TIPOS_NOTIFICACAO)[number]
 export interface Notificacao {
   id: number
   usuarioId: number
-  bancaId?: number | null
+  /** Quando existe, nunca é null: a chave é omitida. */
+  bancaId?: number
   tipo: TipoNotificacao
   mensagem: string
   lida: boolean
