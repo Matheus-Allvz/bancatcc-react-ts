@@ -219,7 +219,18 @@
   ],
   "disponibilidades": [
     { "id": 1, "professorId": 1, "inicio": "2026-12-10T08:00:00", "fim": "2026-12-10T18:00:00" },
-    { "id": 2, "professorId": 3, "inicio": "2026-12-11T13:00:00", "fim": "2026-12-11T17:00:00" }
+    { "id": 2, "professorId": 3, "inicio": "2026-12-11T13:00:00", "fim": "2026-12-11T17:00:00" },
+    { "id": 3, "professorId": 3, "inicio": "2026-12-14T13:00:00", "fim": "2026-12-14T18:00:00" },
+    { "id": 4, "professorId": 3, "inicio": "2026-12-15T09:00:00", "fim": "2026-12-15T12:00:00" },
+    { "id": 5, "professorId": 3, "inicio": "2026-12-16T14:00:00", "fim": "2026-12-16T17:00:00" },
+    { "id": 6, "professorId": 1, "inicio": "2026-12-14T14:00:00", "fim": "2026-12-14T17:00:00" },
+    { "id": 7, "professorId": 1, "inicio": "2026-12-16T08:00:00", "fim": "2026-12-16T15:30:00" },
+    { "id": 8, "professorId": 2, "inicio": "2026-12-14T15:00:00", "fim": "2026-12-14T18:00:00" },
+    { "id": 9, "professorId": 2, "inicio": "2026-12-15T10:00:00", "fim": "2026-12-15T12:00:00" },
+    { "id": 10, "professorId": 2, "inicio": "2026-12-16T14:30:00", "fim": "2026-12-16T17:00:00" },
+    { "id": 11, "professorId": 4, "inicio": "2026-12-14T14:00:00", "fim": "2026-12-14T16:00:00" },
+    { "id": 12, "professorId": 4, "inicio": "2026-12-15T09:00:00", "fim": "2026-12-15T11:00:00" },
+    { "id": 13, "professorId": 4, "inicio": "2026-12-16T14:00:00", "fim": "2026-12-16T16:00:00" }
   ],
   "atas": [
     { "id": 1, "bancaId": 2, "caminho_pdf": "uploads/atas/banca-2-ata.pdf", "gerada_em": "2026-11-20T12:00:00", "assinada": false }
