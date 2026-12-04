@@ -2,6 +2,7 @@ import { TITULACOES } from '../models'
 import type { Professor, Titulacao, Usuario } from '../models'
 import { validarProfessor } from '../models/regras/validacoes'
 import type { FormProfessor } from '../models/regras/validacoes'
+import { agoraIsoLocal } from '../models/regras/data'
 import { api } from './api'
 import { RegraError } from './erros'
 import { criarCrud } from './crud'
@@ -83,7 +84,7 @@ export const professorService = {
       senha: form.senha,
       perfil: 'PROFESSOR',
       ativo: true,
-      criado_em: new Date().toISOString(),
+      criado_em: agoraIsoLocal(),
     })
     try {
       return await api.post<Professor>('/professores', { usuarioId: usuario.id, ...dadosProfessor(form) })

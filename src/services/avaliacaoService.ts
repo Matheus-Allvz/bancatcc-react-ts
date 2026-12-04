@@ -6,6 +6,7 @@ import {
   statusTccPorResultado,
 } from '../models/regras/resultado'
 import { validarNota } from '../models/regras/validacoes'
+import { agoraIsoLocal } from '../models/regras/data'
 import { api } from './api'
 import { RegraError } from './erros'
 import { notificacaoService } from './notificacaoService'
@@ -77,7 +78,7 @@ export const avaliacaoService = {
       membroBancaId: membro.id,
       nota: form.nota,
       parecer: montarParecer(form.parecer, form.exigeCorrecoes),
-      registrada_em: new Date().toISOString(),
+      registrada_em: agoraIsoLocal(),
     })
     if (prazo !== '') await api.patch<Banca>(`/bancas/${banca.id}`, { prazo_correcoes: prazo })
 

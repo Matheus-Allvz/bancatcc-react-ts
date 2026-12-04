@@ -1,5 +1,6 @@
 import type { ArquivoTcc, Tcc, TipoArquivo } from '../models'
 import { proximaVersao, validarArquivoPdf } from '../models/regras/arquivo'
+import { agoraIsoLocal } from '../models/regras/data'
 import { api } from './api'
 import { RegraError } from './erros'
 
@@ -36,7 +37,7 @@ export const arquivoService = {
       caminho_storage: `uploads/${tccId}/v${versao}-${arquivo.name}`,
       mime_type: arquivo.type,
       tamanho_bytes: arquivo.size,
-      enviado_em: new Date().toISOString(),
+      enviado_em: agoraIsoLocal(),
       status: 'PENDENTE',
     })
   },

@@ -1,4 +1,5 @@
 import type { Aluno, Banca, MembroBanca, Notificacao, Professor, ResultadoBanca, Tcc, TipoNotificacao } from '../models'
+import { agoraIsoLocal } from '../models/regras/data'
 import { api } from './api'
 
 /** Evento do navegador que avisa o contador da Navbar para recontar. */
@@ -21,7 +22,7 @@ async function criar(usuarioId: number, bancaId: number, tipo: TipoNotificacao, 
     tipo,
     mensagem,
     lida: false,
-    enviada_em: new Date().toISOString(),
+    enviada_em: agoraIsoLocal(),
   })
 }
 

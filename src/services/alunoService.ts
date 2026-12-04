@@ -1,5 +1,6 @@
 import type { Aluno, Curso, NovoAluno, Usuario } from '../models'
 import { validarAluno, type FormAluno } from '../models/regras/validacoes'
+import { agoraIsoLocal } from '../models/regras/data'
 import { api } from './api'
 import { criarCrud } from './crud'
 import { RegraError } from './erros'
@@ -71,7 +72,7 @@ export const alunoService = {
       senha: form.senha,
       perfil: 'ALUNO',
       ativo: true,
-      criado_em: new Date().toISOString(),
+      criado_em: agoraIsoLocal(),
     })
     try {
       return await api.post<Aluno>('/alunos', {

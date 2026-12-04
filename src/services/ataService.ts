@@ -1,4 +1,5 @@
 import type { AtaBanca } from '../models'
+import { agoraIsoLocal } from '../models/regras/data'
 import { api } from './api'
 
 export const ataService = {
@@ -10,7 +11,7 @@ export const ataService = {
     return api.post<AtaBanca>('/atas', {
       bancaId,
       caminho_pdf: `uploads/atas/banca-${bancaId}-ata.pdf`,
-      gerada_em: new Date().toISOString(),
+      gerada_em: agoraIsoLocal(),
       assinada: false,
     })
   },

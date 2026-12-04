@@ -1,6 +1,7 @@
 import type { NovoTcc, PeriodoLetivo, Tcc } from '../models'
 import { validarTcc } from '../models/regras/validacoes'
 import type { FormTcc } from '../models/regras/validacoes'
+import { agoraIsoLocal } from '../models/regras/data'
 import { api } from './api'
 import { criarCrud } from './crud'
 import { RegraError } from './erros'
@@ -33,6 +34,6 @@ export const tccService = {
     }
     if (form.coorientadorId) novo.coorientadorId = Number(form.coorientadorId)
 
-    return api.post<Tcc>('/tccs', { ...novo, criado_em: new Date().toISOString() })
+    return api.post<Tcc>('/tccs', { ...novo, criado_em: agoraIsoLocal() })
   },
 }

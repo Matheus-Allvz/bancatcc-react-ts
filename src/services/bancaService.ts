@@ -7,6 +7,7 @@ import {
   type FormSolicitacaoBanca,
 } from '../models/regras/banca'
 import { verificarConflitoSala } from '../models/regras/conflito'
+import { agoraIsoLocal } from '../models/regras/data'
 import { api, type Query } from './api'
 import { RegraError } from './erros'
 import { notificacaoService } from './notificacaoService'
@@ -75,7 +76,7 @@ export const bancaService = {
       modalidade: form.modalidade,
       link_remoto: form.modalidade === 'PRESENCIAL' ? null : form.link_remoto.trim(),
       status: 'SOLICITADA',
-      criado_em: new Date().toISOString(),
+      criado_em: agoraIsoLocal(),
     })
     const membros: MembroBanca[] = []
     for (const membro of montarMembrosBanca(tcc, form)) {
