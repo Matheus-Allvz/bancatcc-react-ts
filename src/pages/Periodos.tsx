@@ -46,19 +46,16 @@ export default function Periodos() {
   // Exclusão
   const [excluindo, setExcluindo] = useState<PeriodoLetivo | null>(null)
 
-  async function carregar() {
-    try {
-      setPeriodos(await periodoService.listar())
-    } catch {
-      setMensagem({ variante: 'danger', texto: 'Não foi possível carregar os períodos.' })
-    } finally {
-      setCarregando(false)
-    }
-  }
+  // Para recarregar a lista depois de salvar ou excluir, basta somar 1 a este contador.
+  const [recarga, setRecarga] = useState(0)
 
   useEffect(() => {
-    void carregar()
-  }, [])
+    periodoService
+      .listar()
+      .then(setPeriodos)
+      .catch(() => setMensagem({ variante: 'danger', texto: 'Não foi possível carregar os períodos.' }))
+      .finally(() => setCarregando(false))
+  }, [recarga])
 
   function abrirNovo() {
     setEditando(null)
@@ -97,7 +94,7 @@ export default function Periodos() {
       else await periodoService.atualizar(editando, dados)
       setFormAberto(false)
       setMensagem({ variante: 'success', texto: 'Período salvo.' })
-      await carregar()
+      setRecarga((n) => n + 1)
     } catch {
       setMensagem({ variante: 'danger', texto: 'Não foi possível salvar o período.' })
       setFormAberto(false)
@@ -111,7 +108,7 @@ export default function Periodos() {
     try {
       await periodoService.excluir(excluindo.id)
       setMensagem({ variante: 'success', texto: 'Período excluído.' })
-      await carregar()
+      setRecarga((n) => n + 1)
     } catch {
       setMensagem({ variante: 'danger', texto: 'Não foi possível excluir o período.' })
     }

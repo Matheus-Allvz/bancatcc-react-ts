@@ -35,19 +35,16 @@ export default function Salas() {
   // Exclusão
   const [excluindo, setExcluindo] = useState<Sala | null>(null)
 
-  async function carregar() {
-    try {
-      setSalas(await salaService.listar())
-    } catch {
-      setMensagem({ variante: 'danger', texto: 'Não foi possível carregar as salas.' })
-    } finally {
-      setCarregando(false)
-    }
-  }
+  // Para recarregar a lista depois de salvar ou excluir, basta somar 1 a este contador.
+  const [recarga, setRecarga] = useState(0)
 
   useEffect(() => {
-    void carregar()
-  }, [])
+    salaService
+      .listar()
+      .then(setSalas)
+      .catch(() => setMensagem({ variante: 'danger', texto: 'Não foi possível carregar as salas.' }))
+      .finally(() => setCarregando(false))
+  }, [recarga])
 
   function abrirNova() {
     setEditando(null)
@@ -87,7 +84,7 @@ export default function Salas() {
       else await salaService.atualizar(editando, dados)
       setFormAberto(false)
       setMensagem({ variante: 'success', texto: 'Sala salva.' })
-      await carregar()
+      setRecarga((n) => n + 1)
     } catch {
       setMensagem({ variante: 'danger', texto: 'Não foi possível salvar a sala.' })
       setFormAberto(false)
@@ -101,7 +98,7 @@ export default function Salas() {
     try {
       await salaService.excluir(excluindo.id)
       setMensagem({ variante: 'success', texto: 'Sala excluída.' })
-      await carregar()
+      setRecarga((n) => n + 1)
     } catch {
       setMensagem({ variante: 'danger', texto: 'Não foi possível excluir a sala.' })
     }

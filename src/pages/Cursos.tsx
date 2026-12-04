@@ -38,17 +38,18 @@ export default function Cursos() {
   // Exclusão
   const [excluindo, setExcluindo] = useState<Curso | null>(null)
 
-  async function carregar() {
-    const [listaCursos, usuarios] = await Promise.all([cursoService.listar(), usuarioService.listar()])
-    setCursos(listaCursos)
-    setCoordenadores(usuarios.filter((u) => u.perfil === 'COORDENADOR' && u.ativo))
-  }
+  // Para recarregar a lista depois de salvar ou excluir, basta somar 1 a este contador.
+  const [recarga, setRecarga] = useState(0)
 
   useEffect(() => {
-    carregar()
+    Promise.all([cursoService.listar(), usuarioService.listar()])
+      .then(([listaCursos, usuarios]) => {
+        setCursos(listaCursos)
+        setCoordenadores(usuarios.filter((u) => u.perfil === 'COORDENADOR' && u.ativo))
+      })
       .catch(() => setMensagem({ variante: 'danger', texto: 'Não foi possível carregar os cursos.' }))
       .finally(() => setCarregando(false))
-  }, [])
+  }, [recarga])
 
   function abrirNovo() {
     setEditando(null)
@@ -81,7 +82,7 @@ export default function Cursos() {
       else await cursoService.atualizar(editando, dados)
       setFormAberto(false)
       setMensagem({ variante: 'success', texto: 'Curso salvo.' })
-      await carregar()
+      setRecarga((n) => n + 1)
     } catch (e) {
       if (e instanceof RegraError) {
         // Código repetido aparece no campo; o resto fica no topo do formulário.
@@ -100,7 +101,7 @@ export default function Cursos() {
     try {
       await cursoService.excluir(excluindo.id)
       setMensagem({ variante: 'success', texto: 'Curso excluído.' })
-      await carregar()
+      setRecarga((n) => n + 1)
     } catch (e) {
       setMensagem({
         variante: 'danger',
