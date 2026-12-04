@@ -10,6 +10,7 @@ import { Table } from '../components/Table'
 import type { PeriodoLetivo } from '../models'
 import { validarPeriodo } from '../models/regras/validacoes'
 import type { Erros, FormPeriodo } from '../models/regras/validacoes'
+import { RegraError } from '../services/erros'
 import { periodoService } from '../services/periodoService'
 
 interface Mensagem {
@@ -45,6 +46,7 @@ export default function Periodos() {
 
   // Exclusão
   const [excluindo, setExcluindo] = useState<PeriodoLetivo | null>(null)
+  const [erroExcluir, setErroExcluir] = useState('')
 
   // Para recarregar a lista depois de salvar ou excluir, basta somar 1 a este contador.
   const [recarga, setRecarga] = useState(0)
@@ -107,12 +109,18 @@ export default function Periodos() {
     if (!excluindo) return
     try {
       await periodoService.excluir(excluindo.id)
+      setExcluindo(null)
       setMensagem({ variante: 'success', texto: 'Período excluído.' })
       setRecarga((n) => n + 1)
-    } catch {
-      setMensagem({ variante: 'danger', texto: 'Não foi possível excluir o período.' })
+    } catch (e) {
+      // O motivo (ex.: período com TCCs) aparece dentro do modal.
+      setErroExcluir(e instanceof RegraError ? e.message : 'Não foi possível excluir o período.')
     }
-    setExcluindo(null)
+  }
+
+  function abrirExclusao(periodo: PeriodoLetivo) {
+    setErroExcluir('')
+    setExcluindo(periodo)
   }
 
   const botaoNovo = <Button onClick={abrirNovo}>Cadastrar período</Button>
@@ -154,7 +162,7 @@ export default function Periodos() {
                   <Button variante="outline-primary" tamanho="sm" onClick={() => abrirEdicao(p)}>
                     Editar
                   </Button>
-                  <Button variante="outline-danger" tamanho="sm" onClick={() => setExcluindo(p)}>
+                  <Button variante="outline-danger" tamanho="sm" onClick={() => abrirExclusao(p)}>
                     Excluir
                   </Button>
                 </div>
@@ -245,7 +253,8 @@ export default function Periodos() {
           </>
         }
       >
-        Excluir o período {excluindo?.descricao}? Esta ação não pode ser desfeita.
+        {erroExcluir && <Alert variante="danger">{erroExcluir}</Alert>}
+        <p className="mb-0">Excluir o período {excluindo?.descricao}? Esta ação não pode ser desfeita.</p>
       </Modal>
     </>
   )

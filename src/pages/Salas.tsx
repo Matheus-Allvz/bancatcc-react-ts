@@ -10,6 +10,7 @@ import { Table } from '../components/Table'
 import type { Sala } from '../models'
 import { validarSala } from '../models/regras/validacoes'
 import type { Erros, FormSala } from '../models/regras/validacoes'
+import { RegraError } from '../services/erros'
 import { salaService } from '../services/salaService'
 
 interface Mensagem {
@@ -34,6 +35,7 @@ export default function Salas() {
 
   // Exclusão
   const [excluindo, setExcluindo] = useState<Sala | null>(null)
+  const [erroExcluir, setErroExcluir] = useState('')
 
   // Para recarregar a lista depois de salvar ou excluir, basta somar 1 a este contador.
   const [recarga, setRecarga] = useState(0)
@@ -93,16 +95,22 @@ export default function Salas() {
     }
   }
 
+  function abrirExclusao(sala: Sala) {
+    setErroExcluir('')
+    setExcluindo(sala)
+  }
+
   async function confirmarExclusao() {
     if (!excluindo) return
     try {
       await salaService.excluir(excluindo.id)
+      setExcluindo(null)
       setMensagem({ variante: 'success', texto: 'Sala excluída.' })
       setRecarga((n) => n + 1)
-    } catch {
-      setMensagem({ variante: 'danger', texto: 'Não foi possível excluir a sala.' })
+    } catch (e) {
+      // O motivo (ex.: sala usada por bancas) aparece dentro do modal.
+      setErroExcluir(e instanceof RegraError ? e.message : 'Não foi possível excluir a sala.')
     }
-    setExcluindo(null)
   }
 
   const botaoNova = <Button onClick={abrirNova}>Cadastrar sala</Button>
@@ -141,7 +149,7 @@ export default function Salas() {
                   <Button variante="outline-primary" tamanho="sm" onClick={() => abrirEdicao(s)}>
                     Editar
                   </Button>
-                  <Button variante="outline-danger" tamanho="sm" onClick={() => setExcluindo(s)}>
+                  <Button variante="outline-danger" tamanho="sm" onClick={() => abrirExclusao(s)}>
                     Excluir
                   </Button>
                 </div>
@@ -209,7 +217,8 @@ export default function Salas() {
           </>
         }
       >
-        Excluir a sala {excluindo?.nome}? Esta ação não pode ser desfeita.
+        {erroExcluir && <Alert variante="danger">{erroExcluir}</Alert>}
+        <p className="mb-0">Excluir a sala {excluindo?.nome}? Esta ação não pode ser desfeita.</p>
       </Modal>
     </>
   )
