@@ -11,7 +11,7 @@ export interface ItemMenu {
  */
 export const BONUS_NO_MENU = {
   disponibilidade: true,
-  notificacoes: false,
+  notificacoes: true,
 }
 
 const NOTIFICACOES: ItemMenu = { rotulo: 'Notificações', para: '/notificacoes' }

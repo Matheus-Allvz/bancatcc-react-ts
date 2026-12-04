@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { RotaProtegida } from './components/RotaProtegida'
 import { useAuth } from './context/authContexto'
+import { useNaoLidas } from './context/useNaoLidas'
 import type { PerfilUsuario } from './models'
 import AcessoNegado from './pages/AcessoNegado'
 import AgendaBancas from './pages/AgendaBancas'
@@ -37,10 +38,11 @@ const PAINEL: Record<PerfilUsuario, string> = {
 /** Página de área logada: só para os perfis dados, dentro do Layout (Navbar + menu). */
 function Privada({ perfis, children }: { perfis: PerfilUsuario[]; children: ReactNode }) {
   const { usuario, sair } = useAuth()
+  const naoLidas = useNaoLidas(usuario?.usuarioId)
   return (
     <RotaProtegida perfis={perfis}>
       {usuario && (
-        <Layout usuario={usuario} onSair={sair}>
+        <Layout usuario={usuario} onSair={sair} naoLidas={naoLidas}>
           {children}
         </Layout>
       )}
