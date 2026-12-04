@@ -87,6 +87,7 @@ Extras pedidos além do enunciado:
 
 - **`senha` em texto simples** no lugar de `senha_hash`, como o enunciado permite. Qualquer pessoa com acesso à API lê as senhas em `/usuarios`.
 - **Exigência de correções sem campo novo:** a avaliação não tem campo extra para isso. Um parecer que **começa com `[CORREÇÕES]`** conta como exigência de correções. A tela acrescenta o prefixo quando o membro marca "Exige correções". Só o presidente da banca informa o prazo de correções.
+- **Chaves estrangeiras opcionais** (`Banca.salaId` em banca remota, `Tcc.coorientadorId`, `Notificacao.bancaId`) não são gravadas como `null`: a chave é omitida quando não há valor. Motivo: o JSON Server 0.17.4 retorna erro 500 em qualquer DELETE enquanto existir uma chave estrangeira `null` no `db.json`. Ausente equivale ao "nulo" do MER.
 
 ## Avisos
 

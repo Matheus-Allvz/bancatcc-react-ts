@@ -73,6 +73,16 @@ for (const [colecao, campo, alvo, opcional] of FKS) {
   }
 }
 
+// Chave estrangeira nunca é gravada como null: o JSON Server 0.17.4 dá erro 500 em qualquer DELETE
+// enquanto existir uma FK nula. Sem valor, a chave deve ser omitida.
+for (const c of COLECOES) {
+  for (const x of col(c)) {
+    for (const [campo, valor] of Object.entries(x)) {
+      if (campo.endsWith('Id') && valor === null) erro(`${c}#${x.id}: ${campo} não pode ser null (omita a chave)`)
+    }
+  }
+}
+
 // Unicidade
 const unico = (colecao, campo) => {
   const vistos = new Map()
