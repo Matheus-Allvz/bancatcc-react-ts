@@ -68,7 +68,9 @@ export const avaliacaoService = {
       throw new RegraError('O prazo de correções não pode ser anterior à data da banca.')
     }
     if (presidente && prazo === '') {
-      const outroExigiu = anteriores.some((a) => exigeCorrecoes(a.parecer))
+      // Só avaliações de titulares contam (o suplente é ignorado, como na apuração).
+      const titulares = membros.filter((m) => m.papel !== 'SUPLENTE').map((m) => m.id)
+      const outroExigiu = anteriores.some((a) => titulares.includes(a.membroBancaId) && exigeCorrecoes(a.parecer))
       if (form.exigeCorrecoes || outroExigiu) {
         throw new RegraError('Informe o prazo de correções.')
       }

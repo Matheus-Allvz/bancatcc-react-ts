@@ -79,6 +79,16 @@ describe('avaliacaoService.registrar', () => {
     ).rejects.toBeInstanceOf(RegraError)
   })
 
+  it('correção pedida só pelo suplente não obriga o presidente a informar prazo', async () => {
+    const suplente = { id: 13, bancaId: 1, professorId: 4, papel: 'SUPLENTE' }
+    const chamadas = fingirApi({
+      'GET /membrosBanca': [...membros, suplente],
+      'GET /avaliacoes': [aval(13, 7, '[CORREÇÕES] ajustar')],
+    })
+    await avaliacaoService.registrar({ bancaId: 1, professorId: 1, nota: 8, parecer: 'Ok', exigeCorrecoes: false })
+    expect(chamadas.some((c) => c.metodo === 'POST' && c.caminho === '/avaliacoes')).toBe(true)
+  })
+
   it('APROVADO_COM_RESSALVAS sem prazo realiza a banca; o presidente informa o prazo depois', async () => {
     // presidente avaliou antes, sem correções; o avaliador marca correções por último
     const chamadas = fingirApi({ 'GET /avaliacoes': [aval(10, 9), aval(11, 8)] })
